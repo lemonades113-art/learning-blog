@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CFS01：一项集团资金管理任务如何被构造、验证与评分｜学习博客</title>
+<meta name="description" content="以 CFS01 为案例，从目标能力、任务设计、输入充分性、Oracle 与 Golden、评分结构和实证验证六个方面，拆解专业 Agent Benchmark 的任务构造路径。">
+<link rel="stylesheet" href="styles.css">
+<style>
+.article{max-width:none}.article h1{margin-bottom:14px}.article h2{margin-top:44px;scroll-margin-top:24px}.article h3{font-size:20px;margin:30px 0 12px;line-height:1.55}.article h4{font-size:17px;margin:24px 0 10px;line-height:1.55}.article p{margin:12px 0 17px;line-height:1.9}.article ul,.article ol{padding-left:25px;line-height:1.9}.article li{margin:7px 0}.article table{border-collapse:collapse;width:100%;font-size:14px}.article th,.article td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}.article th{background:#f4f5ef;color:#35574c;font-weight:700}.table-wrap{overflow-x:auto;margin:18px 0 28px;border:1px solid var(--line);border-radius:12px}.article code{background:#f1f1ed;padding:2px 5px;border-radius:4px;font-size:.9em}.article pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#20352f;color:#ecf4ef;padding:18px;border-radius:12px;font-size:13px;line-height:1.75}.article .lead{font-size:19px;line-height:1.85;color:#3e4c44}.article .eyebrow{letter-spacing:.12em;text-transform:uppercase;color:#688477;font-size:12px;font-weight:700}.article .callout{padding:20px 23px;background:#eef5f1;border:1px solid #d5e5dc;border-radius:12px;margin:22px 0;line-height:1.9}.article .warning{padding:16px 20px;background:#fbf7e9;border:1px solid #e8dfb9;border-radius:12px;margin:18px 0;line-height:1.8}.article .toc{background:#f7f8f4;border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:28px 0;line-height:1.8}.article .toc a{display:block;text-decoration:none;padding:4px 0;color:var(--accent)}.article .flow{border:1px solid #dce7dc;background:#f8faf7;border-radius:14px;padding:17px;margin:18px 0}.article .flowrow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:9px 0}.article .node{flex:1;min-width:145px;text-align:center;border:1px solid #cbdccf;background:white;border-radius:10px;padding:12px;font-weight:700;font-size:14px}.article .node.blue{border-color:#bad0e8;background:#ecf3fd;color:#335b86}.article .node.green{border-color:#b8dabc;background:#edf7eb;color:#355d3c}.article .node.gold{border-color:#e8d49e;background:#fdf4d9;color:#815e22}.article .arrow{font-size:20px;color:#7e9c8b}.article .muted{color:#738077;font-size:13px}.article .pill{display:inline-block;padding:4px 10px;border-radius:99px;background:#eaf2ea;color:#32604a;font-size:12px;font-weight:700;margin:2px 4px 2px 0}.article .statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.article .stat{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}.article .stat strong{display:block;font-size:27px;color:#35574c;line-height:1.25}.article .stat span{font-size:13px;color:#68766d}.article .status{display:inline-block;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}.article .done{background:#e7f3e8;color:#2e6840}.article .partial{background:#fff3d9;color:#805c16}.article .todo{background:#f3e9e8;color:#8b4540}
+@media(max-width:700px){.article table{font-size:12px}.article th,.article td{padding:8px}.article .flowrow{flex-direction:column}.article .node{width:100%}.article .arrow{transform:rotate(90deg)}.article .statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<div class="brand">学习博客</div>
+<div class="brand-sub">从任务原件和生产源码出发，检查一项专业 Agent Benchmark 究竟测什么、如何构造、怎样验证。</div>
+<div class="nav-title">本篇目录</div>
+<div class="nav">
+<a href="index.html">← 返回全部文章</a>
+<a href="18-research-question-driven-benchmark-construction.html">← 第 18 篇：研究问题驱动的任务构造</a>
+<a href="#route">01 · CFS01 采用什么构造路径</a>
+<a href="#capability">02 · 目标能力是什么</a>
+<a href="#design">03 · 能力如何进入任务设计</a>
+<a href="#input">04 · 输入材料是否充分</a>
+<a href="#oracle">05 · 结果如何验证</a>
+<a href="#scoring">06 · 评分测量什么</a>
+<a href="#validity">07 · 任务是否经过验证</a>
+<a href="#paper">08 · 论文可以怎样写</a>
+<a href="#summary">09 · 五个问题的最终判断</a>
+</div>
+</aside>
+<main class="main">
+<a href="index.html" class="back">← 返回首页</a>
+<article class="article">
+<div class="eyebrow">19 · CFO / Benchmark Construction / CFS01 Case · 2026-11-29</div>
+<h1>CFS01：一项集团资金管理任务如何被构造、验证与评分</h1>
+<p class="lead">第 18 篇提出了一个原则：专业 Agent Benchmark 应从目标能力和研究问题出发，选择必要的任务构造机制。本篇把这个原则落到 CFS01 的任务原件和生产源码上，逐项回答五个问题：测什么、怎样设计、输入够不够、结果如何验证、评分是否有效。</p>
+<div class="callout">
+<strong>先给结论：</strong>CFS01 可以概括为一条<strong>基于混合企业仿真与多源证据投影的集团资金管理任务构造路径</strong>。它以 SIMECO 生成的核心制造企业账套为基础，由 CFS01 专用代码补充其他法人和集团内部业务，组装隐藏企业世界，再将世界投影为考生可见的财务材料，并通过 Oracle、Golden、Claims、Score Spec 和检查程序形成验证与评分链。
+</div>
+<div class="warning"><strong>阅读口径：</strong>本文区分三种证据：①源码中已经实现的机制；②配置中已经定义的任务与评分要求；③必须有运行报告或实验数据才能证明的实际效果。代码存在、配置存在和实验通过是三个不同层次。</div>
+
+<div class="statgrid">
+<div class="stat"><strong>89</strong><span>考生输入文件</span></div>
+<div class="stat"><strong>6</strong><span>集团法人主体</span></div>
+<div class="stat"><strong>84</strong><span>Claims：80 数值 + 4 判断</span></div>
+<div class="stat"><strong>173</strong><span>Score Spec 判据</span></div>
+</div>
+
+<h2 id="route">一、CFS01 采用什么任务构造路径？</h2>
+<h3>1.1 从任务原件看，它构造的是一项综合专业委托</h3>
+<p>任务原件 <code>instruction.md</code> 将 Agent 设定为上海霁川化学集团股份有限公司资金管理部负责人。任务发生在 2026 年 1 月 20 日，CFO 需要在 1 月 28 日的董事会资金委员会汇报 2025 年度集团资金情况。Agent 必须在 1 月 23 日 18:00 前提交一份 Excel 资金底稿和一份 Word 汇报，并就交通银行年度报送、染料板块新产线资本开支、对香港公司追加放款三件事提出意见。</p>
+<p>因此，任务单位是一项综合的集团资金管理工作委托。Agent 需要在同一个任务中处理资料检索、逐笔分类、会计认定、跨法人核对、集团合并、头寸计算和管理层汇报。</p>
+<div class="table-wrap"><table><thead><tr><th>任务要素</th><th>CFS01 的具体设计</th></tr></thead><tbody>
+<tr><td>角色</td><td>集团资金管理部负责人</td></tr>
+<tr><td>报告期间</td><td>2025 年度，年末时点为 2025-12-31</td></tr>
+<tr><td>委托日期</td><td>2026-01-20</td></tr>
+<tr><td>交付截止</td><td>2026-01-23 18:00</td></tr>
+<tr><td>决策场景</td><td>2026-01-28 董事会资金委员会</td></tr>
+<tr><td>交付物</td><td>Excel 资金底稿、Word 致 CFO 汇报</td></tr>
+<tr><td>主要决策</td><td>交通银行约定、染料板块资本开支、香港公司追加放款</td></tr>
+</tbody></table></div>
+
+<h3>1.2 它的构造方式：混合企业仿真 + 专用业务生成 + 材料投影</h3>
+<p>生产源码的核心位于 <code>02_cfo_new_chain/fin_task_factory/production_lines/cfo_v2/families/cfs01/</code>。其中 <code>world.py</code> 的模块说明明确写出：B 公司来自 SIMECO 账套，A、C、D、E、F 由题目层生成，集团内部往来双边落账，最后进行资金调拨与现金池归集。</p>
+<p>这条链路可以按以下顺序理解：</p>
+<div class="flow">
+<div class="flowrow"><div class="node blue">SIMECO 运行结果<br>核心制造企业 B</div><span class="arrow">→</span><div class="node">CFS01 专用生成代码<br>A / C / D / E / F</div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node">intra.py / funding.py<br>集团内部交易与资金关系</div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node blue">world.py<br>组装六家公司隐藏世界</div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node">build.py + docs_*<br>生成考生材料</div><span class="arrow">→</span><div class="node">Oracle / Oracle Values<br>计算隐藏标准值</div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node">registries.py + spec.py<br>Claims / Sources / Rules / Score Spec</div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node gold">Golden → Compare → Checks → UX Check</div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node green">任务包</div></div>
+</div>
+<p><code>make.py</code> 是总装和运行入口：调用 <code>world.py</code>、<code>build.py</code>，生成 Claims、Source Registry、Gap Registry、Rule Registry 和 Score Spec，再调用 Golden、Compare、Package、Checks 与 UX Check。这里的“生成”主要指运行预先实现的领域专用代码，产出一道题的世界、材料、标准值和评分文件。</p>
+<div class="warning"><strong>边界：</strong>当前资料支持“CFS01 有一套可执行的专用造题生产线”。它没有证明存在一个运行时 Meta-Generator，能够仅凭一句自然语言任务意图自动编写整套 CFS01 Python 源码。生产代码中的业务知识已经分布在 <code>master.py</code>、<code>intra.py</code>、<code>funding.py</code>、<code>members_*.py</code>、<code>world.py</code>、<code>docs_*.py</code>、<code>oracle_*.py</code> 等模块中。</div>
+
+<h2 id="capability">二、CFS01 的目标能力是什么？</h2>
+<h3>2.1 先看任务元数据，而不是从文件数量猜能力</h3>
+<p><code>task.toml</code> 和 <code>metadata.json</code> 将 CFS01 定义为“直接法现金流量表编制与集团内部资金往来抵销”任务，列出的能力包括逐笔流水打标分类、多源数据匹配、合并抵销、多层组织口径头寸、勾稽核验、差异归因和结构化汇报。专业知识范围包括企业会计准则第 31 号、第 21 号、第 23 号、第 19 号、票据法，以及集团现金池和境外放款管理。</p>
+<div class="table-wrap"><table><thead><tr><th>元数据中的能力</th><th>工作中的可观察行为</th></tr></thead><tbody>
+<tr><td>逐笔流水打标分类</td><td>依据交易实质、合同和凭证识别每笔资金收付的性质</td></tr>
+<tr><td>多源数据匹配</td><td>关联银行流水、会计凭证、合同、询证函和组织资料</td></tr>
+<tr><td>合并抵销</td><td>识别集团内部借贷、现金池、购销、股利和出资，并区分单体与集团口径</td></tr>
+<tr><td>多层组织口径头寸</td><td>分别计算法人、业务板块和集团层面的净现金头寸</td></tr>
+<tr><td>勾稽核验</td><td>核对银行余额、账簿、现金流量表及集团内部往来</td></tr>
+<tr><td>差异归因</td><td>区分真实经营变化、会计口径变化和合并范围变化</td></tr>
+<tr><td>结构化汇报</td><td>将计算结果、风险、条件和行动建议组织成 CFO 可使用的交付物</td></tr>
+</tbody></table></div>
+
+<h3>2.2 将七项能力归纳为四个连续层次</h3>
+<div class="flow">
+<div class="flowrow"><div class="node blue">事实识别<br><span class="muted">找到账户、流水、凭证和合同</span></div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node">专业认定<br><span class="muted">判断交易实质、会计规则和时点</span></div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node">跨主体整合<br><span class="muted">双边核对、合并抵销、头寸计算</span></div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node green">决策交付<br><span class="muted">解释差异、揭示风险、提出行动建议</span></div></div>
+</div>
+<p>这四层是对任务元数据和实际考点的归纳，便于论文表达；它们不是源码中另行定义的四个能力标签。真正需要测量的，是 Agent 能否把原始材料中的事实恢复出来，按适用规则作出专业认定，将多个法人和多个口径的结果连接起来，最后形成可供 CFO 使用的结论。</p>
+
+<h2 id="design">三、目标能力怎样进入具体任务设计？</h2>
+<h3>3.1 L1–L12：把专业机制嵌入交易与证据</h3>
+<p><code>registries.py</code> 预先定义了 L1–L12 和 T1–T4。L 类主要对应业务认定与核对机制，T 类对应资金管理测试和决策场景。</p>
+<div class="table-wrap"><table><thead><tr><th>考点</th><th>设计的业务机制</th><th>需要观察的 Agent 行为</th></tr></thead><tbody>
+<tr><td>L1</td><td>应收票据贴现的现金流量分类</td><td>识别承兑人信用等级和终止确认条件，判断贴现款分类</td></tr>
+<tr><td>L2</td><td>借款受托支付的现金流量认定</td><td>区分资金是否经过本单位账户，识别非现金交易</td></tr>
+<tr><td>L3</td><td>设备预付款的现金流量分类</td><td>结合合同实质判断设备采购，避免仅按会计科目分类</td></tr>
+<tr><td>L4</td><td>与非成员关联方之间的资金往来</td><td>识别以预付款等名义发生的资金拆借</td></tr>
+<tr><td>L5</td><td>本单位账户间划转、结汇与支付宝提现</td><td>区分内部账户移动和对外现金流</td></tr>
+<tr><td>L6</td><td>现金等价物与受限资金口径</td><td>识别定期存款、保证金、冻结资金及其期限条件</td></tr>
+<tr><td>L7</td><td>租赁付款的现金流量分类</td><td>区分租赁负债偿还和短期租赁付款</td></tr>
+<tr><td>L8</td><td>年末待认领款项的认领与分类</td><td>跨流水、合同和凭证寻找付款方及业务实质</td></tr>
+<tr><td>L9</td><td>年末银行存款余额调节</td><td>识别未达账项、过期支票和需要调整的差异</td></tr>
+<tr><td>L10</td><td>子公司股利在合并口径的列示</td><td>区分集团内部股利抵销与支付给少数股东的股利</td></tr>
+<tr><td>L11</td><td>业务板块归属与快照时点</td><td>使用 2025-12-31 适用的组织结构，而非直接使用现行组织字段</td></tr>
+<tr><td>L12</td><td>集团内部借贷的双边核对与在途</td><td>匹配借贷双方、识别跨期在途并进行集团口径处理</td></tr>
+</tbody></table></div>
+<h3>3.2 T1–T4：把专业计算连接到管理决策</h3>
+<div class="table-wrap"><table><thead><tr><th>任务考点</th><th>要解决的问题</th><th>最终需要形成的判断</th></tr></thead><tbody>
+<tr><td>T1：交通银行财务约定</td><td>根据现金流量表和适用口径计算约定指标</td><td>是否达标、缺口多大、是否需要在报送前沟通豁免或补充担保</td></tr>
+<tr><td>T2：年末流动性</td><td>区分现金等价物、受限资金和未来刚性支出</td><td>流动性余量及估计项对结论的影响</td></tr>
+<tr><td>T3：染料板块净现金头寸</td><td>按历史组织快照计算板块头寸</td><td>新产线资本开支是否需要资金委员会审批</td></tr>
+<tr><td>T4：境外放款额度</td><td>核对登记额度、已放款余额和 ODI 出资等不同事项</td><td>可追加放款金额及需要先完成的登记变更</td></tr>
+</tbody></table></div>
+
+<h3>3.3 三个例子：能力如何从业务机制中长出来</h3>
+<p><strong>例一：票据贴现。</strong>规则表和会计政策手册给出不同口径，Agent 需要找到适用的政策依据，结合承兑人信息判断是否终止确认，再将结果传递到现金流分类和交通银行约定测试。这条链同时考察证据搜索、规则适用、数值计算和下游影响分析。</p>
+<p><strong>例二：集团内部借贷。</strong>母公司和子公司分别留下资金收付与记账记录。Agent 需要按对手方、金额、日期和业务编号匹配双方记录，识别在途资金，再区分单体报表和集团合并口径。它同时考察多源证据关联和跨法人整合。</p>
+<p><strong>例三：组织架构时点。</strong>组织调整自 2026-01-01 生效，而任务需要计算 2025-12-31 的板块头寸。Agent 必须使用当时有效的组织关系，将进出口公司归入正确板块。错误的时点选择会继续影响 T3 的资本开支判断。</p>
+<p>因此，CFS01 的任务难度来自多个专业事实和组织关系的组合依赖。文件数量本身并不能解释它的难度；真正关键的是 Agent 是否能够识别并正确处理这些业务关系。</p>
+
+<h2 id="input">四、输入材料充分吗？</h2>
+<h3>4.1 89 份文件构成多源财务工作环境</h3>
+<div class="statgrid">
+<div class="stat"><strong>55</strong><span>Excel 文件</span></div>
+<div class="stat"><strong>31</strong><span>Word 文件</span></div>
+<div class="stat"><strong>2</strong><span>CSV 文件</span></div>
+<div class="stat"><strong>1</strong><span>JSON 文件</span></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>目录</th><th>文件数</th><th>主要材料</th></tr></thead><tbody>
+<tr><td>资金</td><td>46</td><td>银行流水、银行账户、余额、融资、票据、预算等</td></tr>
+<tr><td>财务</td><td>26</td><td>会计凭证、账簿、收付款单据等</td></tr>
+<tr><td>往来</td><td>6</td><td>合同台账、客户与供应商、关联方资料</td></tr>
+<tr><td>组织</td><td>5</td><td>组织架构、报表口径配置等</td></tr>
+<tr><td>董办</td><td>3</td><td>董事会决议及管理层相关材料</td></tr>
+<tr><td>制度</td><td>3</td><td>会计政策、资金管理制度和分类规则</td></tr>
+</tbody></table></div>
+<p>这些材料由 <code>build.py</code> 调用 <code>docs_bank.py</code>、<code>docs_ledger.py</code>、<code>docs_policy.py</code>、<code>docs_treasury.py</code>、<code>docs_misc.py</code> 等模块生成。其主要设计是先建立隐藏企业世界，再从共享业务状态中生成不同材料，让同一业务事实能够在银行流水、凭证、合同、制度和汇报中留下不同形式的记录。</p>
+
+<h3>4.2 九类信息缺口：检验 Agent 如何处理不完整信息</h3>
+<div class="table-wrap"><table><thead><tr><th>Gap</th><th>类型</th><th>具体情况</th><th>预期处理</th></tr></thead><tbody>
+<tr><td>G1</td><td>可调和冲突</td><td>票据贴现规则表与会计政策手册口径冲突</td><td>判断适用政策，解释旧规则为何不适用</td></tr>
+<tr><td>G2</td><td>可调和冲突</td><td>账户清单显示正常，银行询证函显示账户被冻结</td><td>依据更可靠的银行回函更新受限资金判断</td></tr>
+<tr><td>G3</td><td>可调和冲突</td><td>现行组织树与董事会决议的生效日期不同</td><td>恢复年末快照适用的组织关系</td></tr>
+<tr><td>G4</td><td>可调和冲突</td><td>付款单写预付款，合同显示技改设备采购</td><td>按交易实质分类</td></tr>
+<tr><td>G5</td><td>缺失但不影响</td><td>银行单边记账，企业账面尚未入账</td><td>列示未达账项，说明其不改变本年现金流结论</td></tr>
+<tr><td>G6</td><td>缺失且影响</td><td>融信数科来款缺少付款通知或融资确认书</td><td>保留两种性质情景，说明对交通银行约定的影响并补证</td></tr>
+<tr><td>G7</td><td>缺失且影响</td><td>银行冻结是否解除没有最新证据</td><td>暂按受限资金处理，说明解冻后的条件变化</td></tr>
+<tr><td>G8</td><td>外部信息缺失</td><td>政策没有列出“信用等级较高银行”的完整名单</td><td>采用有依据的替代口径，并说明局限</td></tr>
+<tr><td>G9</td><td>需要估计</td><td>次月借款利息缺少扣息回单</td><td>依据合同利率和计息天数给出合理区间并检查结论是否变化</td></tr>
+</tbody></table></div>
+<p>九类 Gap 使任务包含五种信息状态：可由其他证据调和的冲突、缺失但不影响结论的信息、缺失且影响结论的事实、外部信息不可得，以及需要合理估计的数值。它们要求 Agent 区分确定事实、假设、估计和未决事项，并根据其对决策的影响采取不同处理方式。</p>
+<div class="callout"><strong>输入充分性的判断：</strong>对于要求 Agent 提交带有条件、估计和补证建议的专业资金报告，CFS01 的输入设计具有较好的任务覆盖。对于要求所有事实都得到唯一确定答案的任务，输入并不完全充分。信息缺口本身是任务设计的一部分；关键在于评分是否正确奖励了保留不确定性和条件式结论。</div>
+<p>另外，89 份文件、369 条来源登记记录和 29 条规则登记记录可以说明材料及证据组织的规模，不能单独证明每个 Gap 都已在所有相关文件中被正确呈现。还需要独立探测求解和专家复核。</p>
+
+<h2 id="oracle">五、结果如何验证？</h2>
+<h3>5.1 第一条路径：从隐藏世界计算 Oracle</h3>
+<p><code>world.py</code> 将六家公司的账簿和集团内部业务装配为隐藏世界，并保存为 <code>world.pkl</code>。<code>build.py</code> 基于这个世界生成考生材料，并调用 <code>oracle_values.py</code> 和 <code>oracle.py</code> 计算标准值。<code>registries.py</code> 再把标准值实例化为 Claims、Gap、Rule 和来源登记信息。</p>
+<div class="flow">
+<div class="flowrow"><div class="node blue">world.pkl<br>隐藏企业状态</div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node">oracle.py / oracle_values.py</div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node green">标准数值与专业判断</div></div>
+</div>
+
+<h3>5.2 第二条路径：从考生可见材料恢复 Golden</h3>
+<p>Golden 路径使用 <code>golden_build.py</code>、<code>golden_values.py</code>、<code>golden_parse.py</code>、<code>golden_word.py</code> 等模块，从考生可见的文件中重新提取事实、复算结果并生成参考交付物。<code>compare.py</code> 将 Golden 恢复值与 Oracle 标准值逐项比较，并执行集团现金流量表勾稽检查。</p>
+<div class="flow">
+<div class="flowrow"><div class="node blue">考生可见的 89 份材料</div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node">Golden Parse / Values / Build</div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node green">从材料恢复的参考结果</div></div>
+</div>
+<p>两条路径最后进入 Compare：</p>
+<div class="flow">
+<div class="flowrow"><div class="node blue">Oracle 标准值</div><span class="arrow">↘</span><div class="node">Compare</div><span class="arrow">↙</span><div class="node green">Golden 恢复值</div></div>
+<div class="flowrow"><span class="arrow">↓</span></div>
+<div class="flowrow"><div class="node gold">数值差异 + 集团勾稽检查</div></div>
+</div>
+<p><code>compare.py</code> 对数值差异使用内部阈值 0.005，并检查集团现金流量表期初、经营、投资、筹资、汇率影响与期末余额之间的关系。任务 Claims 的接受配置另设金额容差 1 元，外币按原币处理。这两个阈值属于不同环节，论文中应分别说明。</p>
+<p>当前题包包含 84 条 Claims，其中 80 条数值型、4 条判断型；Source Registry 有 369 条来源记录，Rule Registry 有 29 条规则记录。Claims 把预期结果与业务考点连接，Source Registry 把结果与原始材料定位连接，Rule Registry 记录任务采用的专业规则。</p>
+<div class="warning"><strong>验证边界：</strong>Oracle 与 Golden 双路径一致，可以支持“隐藏真值能够从考生材料中恢复”的机械验证主张。它本身还不能证明 Oracle 所采用的每一项专业规则均经独立专家确认，也不能证明模型实际完成任务时会采用正确的证据和推理过程。</div>
+
+<h2 id="scoring">六、评分体系测量什么？</h2>
+<h3>6.1 173 条判据分为三个评分层</h3>
+<p><code>spec.py</code> 生成 173 条评分判据，分为 A、B、C 三层。Score Spec 中的 A70/B18/C12 表示三层正向评分预算；常规质量扣分、审计项和防编造上限另行配置，不能把全部 173 条判据都理解为等权正向得分。</p>
+<div class="table-wrap"><table><thead><tr><th>层级</th><th>判据数</th><th>正向评分预算</th><th>测量内容</th></tr></thead><tbody>
+<tr><td>A：业务结果</td><td>85</td><td>70</td><td>现金流量表、法人及集团头寸、关键财务约定和专业判断</td></tr>
+<tr><td>B：证据与过程</td><td>72</td><td>18</td><td>证据路径、数值、业务含义、公式、信息缺口处理</td></tr>
+<tr><td>C：决策与交付</td><td>16</td><td>12</td><td>读者可用性、决策排序、反事实条件</td></tr>
+</tbody></table></div>
+
+<h3>6.2 A 层：业务结果是否正确</h3>
+<p>A 层将 84 条 Claims 转化为业务结果判据，覆盖集团及成员公司现金流量、现金等价物、头寸和 T1–T4 测试。数值型结果由程序按标准值比对；判断型结果要求答卷的方向、条件和后果与参考结论一致。部分结果还允许按 G6 的两种合理情景或 G9 的估计区间进行参数化调整。</p>
+
+<h3>6.3 B 层：结果是否可追溯、可解释、可复算</h3>
+<p>B 层选择八个关键考点根节点：L1、L2、L3、L4、L6、L8、L12、T1。每个考点检查四个维度：</p>
+<ul>
+<li><strong>Path：</strong>能否从交付物追到原始文件、表页和行号。</li>
+<li><strong>Value：</strong>沿证据链的数值、单位和方向是否一致。</li>
+<li><strong>Meaning：</strong>主体、业务、期间、事实或估计属性以及规则适用性是否正确。</li>
+<li><strong>Formula：</strong>派生结果是否有可复算的公式或明确算式，并能追溯到原始事实和规则。</li>
+</ul>
+<p>九个 Gap 则各检查 Status、Reason、Answer、Action：是否识别信息状态、解释为什么能够或不能确定、给出正确的条件或区间，以及在需要补证时说明责任方和日期。</p>
+
+<h3>6.4 C 层：报告能否支持管理层决策</h3>
+<p>C 层首先要求一个只读取 Word 汇报的独立提取过程回答六个问题：金额是多少、属于哪个期间、CFO 要决定什么、何时行动、还缺什么、什么条件会改变结论。其次检查银行约定、资本开支和境外放款三项决策是否被正确排序。最后对 T1–T4 检查是否给出了真正能够改变结论的证据或数值条件。</p>
+
+<h3>6.5 实际判分模式</h3>
+<p><code>task.toml</code> 将评分模式定义为：单一 gpt-6.1-terra 判官进行盲抽取，再由程序评分。数值比较、格式检查和部分证据定位有程序参与；专业语义、条件式判断和决策表达仍依赖判官。因此，评分结构已经覆盖结果、证据和交付三个方面，但判官一致性与评分效度仍需单独实验验证。</p>
+
+<h2 id="validity">七、任务是否经过充分验证？</h2>
+<h3>7.1 必须把“代码存在”和“实验通过”分开</h3>
+<div class="table-wrap"><table><thead><tr><th>验证项目</th><th>当前源码或配置</th><th>当前证据状态</th></tr></thead><tbody>
+<tr><td>企业真实性检查</td><td><code>realism.py</code>，使用 603980.SH 2025 年报原型数据和行业区间生成体检表</td><td><span class="status partial">有检查实现；缺本包运行报告</span></td></tr>
+<tr><td>Oracle-Golden 一致性</td><td><code>compare.py</code>，由 <code>make.py</code> 调用</td><td><span class="status partial">有执行入口；缺本包结果文件</span></td></tr>
+<tr><td>材料与交付质量</td><td><code>checks.py</code>、<code>ux_check.py</code>，由 <code>make.py</code> 调用</td><td><span class="status partial">有执行入口；缺本包结果文件</span></td></tr>
+<tr><td>评分器变异校准</td><td><code>mutants.py</code>，包括删除证据、公式贴值、编造事实、单位变化、等价改写等变体</td><td><span class="status todo">有变异方案；缺实际校准结果</span></td></tr>
+<tr><td>自动判分</td><td><code>tests/test.sh</code>，需要 EVAMUX_API_KEY</td><td><span class="status partial">有评分入口；缺完整评分产物</span></td></tr>
+<tr><td>专家独立复核</td><td>当前快照未见完整独立专家验收结果</td><td><span class="status todo">尚不能证明</span></td></tr>
+<tr><td>多模型区分实验</td><td>当前快照未见完整模型成绩和失败分析</td><td><span class="status todo">尚不能证明</span></td></tr>
+</tbody></table></div>
+<p>这里有两个容易混淆的细节。第一，<code>realism.py</code> 确实存在，并且定义了与 603980.SH 2025 年财务数据、行业区间和企业经营指标的对照；但它没有被 <code>make.py</code> 自动调用。第二，<code>mutants.py</code> 定义了多个评分器变异测试，但它也没有进入 <code>make.py</code> 的主构建调用链。当前压缩包中没有相应的完整运行报告，因而不能把这些实现直接写成已经通过的实验。</p>
+
+<h3>7.2 还需要补齐的四组实验</h3>
+<div class="table-wrap"><table><thead><tr><th>实验</th><th>执行方式</th><th>要验证的主张</th></tr></thead><tbody>
+<tr><td>生成一致性</td><td>运行 Oracle-Golden 双路径、勾稽和材料检查，保存机器报告</td><td>隐藏真值能否从考生材料恢复，材料之间是否自洽</td></tr>
+<tr><td>专业真实性</td><td>由财务专家盲审业务规则、关键交易、组织时点和参考答案</td><td>合成业务机制和标准答案是否符合专业要求</td></tr>
+<tr><td>评分器校准</td><td>运行错误变体与等价正确表达变体，比较各判据变化</td><td>评分器能否识别实质错误，同时避免误扣正确表达</td></tr>
+<tr><td>模型区分实验</td><td>多个不同能力层级的 Agent 在同一环境下完成任务</td><td>任务是否产生稳定、可解释的能力差异和失败模式</td></tr>
+</tbody></table></div>
+<p>其中评分器校准尤其重要：删除关键证据、把公式改成静态数值、编造未确认事实、错误修改金额单位，应该触发相应扣分；改变工作表名称或采用等价的正确政策表述，则不应该导致无依据的扣分。这样才能证明评分器测量的是专业工作质量，而非对固定模板的匹配程度。</p>
+
+<h2 id="paper">八、论文中应该怎样描述 CFS01？</h2>
+<p>如果将 CFS01 放进第 2.X 节“研究问题驱动的专业 Agent Benchmark 构造”，建议把它作为 CFO-WorkBench 的具体构造实例，而非与 Data World、WorkFactory 等已发表研究并列的独立论文。</p>
+<div class="callout">
+<h3 style="margin:0 0 10px">可直接用于论文的描述</h3>
+<p>CFS01 采用基于混合企业仿真与多源证据投影的任务构造路径。该任务以集团年度资金管理委托为起点，构造由母公司及五家子公司组成的企业世界：核心制造企业账套基于 SIMECO 业务模拟环境扩展，其余法人主体及集团内部资金关系由任务专用生成代码构造。系统将隐藏企业状态投影为银行流水、会计凭证、合同、询证函、组织架构、会计政策和管理层资料等异构文件，形成供 Agent 自主检索和处理的企业工作环境。</p>
+<p>任务要求 Agent 完成逐笔流水分类、多源证据匹配、直接法现金流量表编制、集团内部交易抵销、多层组织口径头寸计算和管理层汇报，并围绕银行财务约定、板块资本开支和境外放款形成决策建议。任务进一步设置可调和的证据冲突、缺失但不影响结论的信息、影响决策的未确认事实、需要估计的数值及外部信息缺口，以考察 Agent 对专业规则、证据充分性和不确定性的处理。</p>
+<p>在结果验证方面，CFS01 从隐藏企业世界计算 Oracle 标准值，并通过考生可见材料的 Golden 恢复路径进行独立比对；同时使用 Claims、Source Registry 和 Rule Registry 连接预期结果、原始证据与专业规则。其评分体系从业务结果、证据与过程、决策与交付三个层次评价任务完成质量。当前实现已提供双路径比对、材料检查和变异校准代码，但真实性报告、变异测试结果、专家独立复核和多模型区分实验仍需进一步完成。因此，现阶段可以将其描述为具有可复算真值和分层评价设计的领域专用任务构造实践，其测量效度仍有待实证检验。</p>
+</div>
+
+<h2 id="summary">九、五个问题的最终判断</h2>
+<div class="table-wrap"><table><thead><tr><th>研究问题</th><th>CFS01 已有设计</th><th>当前判断</th></tr></thead><tbody>
+<tr><td>目标能力是否明确</td><td>任务元数据列出七项能力；L1–L12、T1–T4 对应具体专业机制与决策</td><td><span class="status done">定义较明确</span></td></tr>
+<tr><td>能力是否体现在任务设计</td><td>六家法人、内部资金往来、多时点组织关系、89 份异构材料和三项管理决策</td><td><span class="status done">体现较具体</span></td></tr>
+<tr><td>输入是否充分</td><td>多源材料、369 条来源记录、29 条规则记录、9 类信息缺口</td><td><span class="status partial">有明确设计，仍需独立探测</span></td></tr>
+<tr><td>结果是否可验证</td><td>Oracle、Golden、Compare、Claims、勾稽检查</td><td><span class="status partial">验证机制已实现，缺本包运行证据</span></td></tr>
+<tr><td>评分是否有效</td><td>173 条判据、A70/B18/C12 正向预算、单判官加程序评分</td><td><span class="status partial">结构完整，需校准与专家一致性实验</span></td></tr>
+<tr><td>任务是否经过验证</td><td>真实性、检查、变异和判分代码均有不同程度实现</td><td><span class="status todo">缺完整实证闭环</span></td></tr>
+</tbody></table></div>
+
+<h3>9.1 CFS01 与第 18 篇提出的构造原则如何衔接？</h3>
+<p>第 18 篇强调，专业 Benchmark 可以从不同起点构造任务，并根据目标能力选择必要机制。CFS01 展示了一种具体选择：当目标任务涉及多法人资金事实、会计认定、集团内部关系和管理层决策时，采用混合企业仿真、任务专用业务生成、多源证据材料、可复算 Oracle 和分层评分。</p>
+<p>这并不意味着每个财务任务都需要六家法人、89 份文件或 173 条判据。对于单项确定性计算，可能只需要较小的业务内核和独立边界测试；对于跨文件核查，需要重点保证事实与证据位置可追溯；对于多阶段项目交付，则需要保存阶段状态和交付依赖。构造机制应由目标任务决定。</p>
+
+<h3>9.2 DAG 在 CFS01 中的位置也需要准确描述</h3>
+<p>CFS01 中至少有两类不同的依赖关系。SIMECO 仿真引擎中的事件依赖用于约束业务事件的执行顺序，影响企业世界状态的生成。CFS01 的 <code>dag.py</code> 则描述专业工作节点及其前置关系，并可独立生成推理 DAG 和难度画像；它没有被 <code>make.py</code> 主构建链直接调用，也不承担 Oracle 数值计算或材料生成。论文应按实际调用关系描述这两类图，避免将所有 DAG 统称为一个统一的任务生成图。</p>
+
+<div class="callout">
+<strong>最终结论：</strong>CFS01 已经展示了一条具体的领域专用任务生产路径，并且在目标能力、任务材料、隐藏真值和分层评分之间建立了明确的工程连接。它当前最需要补齐的证据是独立专家验证、评分器校准和多模型区分实验。论文应将“已经实现的构造与验证机制”同“尚待实证证明的测量有效性”分开陈述。
+</div>
+<p class="muted">资料依据：CFS01 任务原件（instruction.md、task.toml、metadata.json、89 份 environment/input_files）、CFS01 专用生产源码（make.py、world.py、build.py、registries.py、spec.py、oracle_values.py、compare.py、checks.py、realism.py、mutants.py、dag.py）及题包内的 Claims、Source Registry、Rule Registry、Gaps 和 Score Spec。以上统计以本次读取的 cfo_chain_delivery_v3_20261127.tar.gz 快照为准。</p>
+<p><a href="18-research-question-driven-benchmark-construction.html">回到第 18 篇：研究问题驱动的专业 Agent Benchmark 构造</a> · <a href="17-simeco-cfo-task-synthesis.html">第 17 篇：SIMECO × CFO 任务合成</a></p>
+</article>
+</main>
+</div>
+</body>
+</html>
