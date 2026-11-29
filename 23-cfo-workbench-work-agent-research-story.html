@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CFO-WorkBench: Research Story｜学习博客</title>
+<meta name="description" content="CFO-WorkBench: Research Story — From General Work Execution to Domain-Grounded Financial Work.">
+<link rel="stylesheet" href="styles.css">
+<style>
+.article{max-width:none}.article h1{margin-bottom:14px}.article h2{margin-top:42px;scroll-margin-top:24px}.article h3{font-size:19px;margin:30px 0 10px;line-height:1.55}.article p{margin:12px 0 16px}.article ul,.article ol{padding-left:24px;color:#2c312e;line-height:1.9}.article li{margin:6px 0}.article a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}.article table{border-collapse:collapse;width:100%;font-size:14px;margin:15px 0 26px;display:block;overflow-x:auto}.article th,.article td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}.article th{background:#f4f5ef;color:#35574c;font-weight:700}.article code{background:#f1f1ed;padding:2px 5px;border-radius:4px;font-size:.9em}.article blockquote{border-left:3px solid #86a99b;padding:4px 18px;margin:20px 0;background:#f7f9f6}.article img{max-width:100%}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<div class="brand">学习博客</div>
+<div class="brand-sub">从问题、机制、证据到实验；能讲清楚，也经得住追问。</div>
+<div class="nav-title">文章</div>
+<div class="nav"><a href="index.html">← 返回全部文章</a></div>
+</aside>
+<main class="main">
+<a href="index.html" class="back">← 返回首页</a>
+<article class="article" id="rendered"></article>
+<script type="text/markdown" id="source">我现在基本确定了这篇论文应该怎么定位了。先给你一个明确的判断：
+
+**我们应该采用 AI Research 的叙事方式，以 Work Agent 为上位研究框架，以 Enterprise Finance 为专业研究场景，以金融专业判断和可验证工作交付作为真正的研究落点。**
+
+这三个层次不能颠倒。
+
+我之前的版本太像一篇传统金融领域 Benchmark 论文了，主要在讲 CFO 的职能、企业财务的矛盾、金融专业判断。这样容易让读者觉得我们只是在把一批财务题做成 Benchmark。
+
+但你现在想要的应该是一篇 AI Agent 论文：
+
+- 从 Agent 的能力和工作方式演进出发；
+- 讨论 Work Agent 要解决的核心问题；
+- 讨论现有 Agent 如何发现任务、探索 Workspace、处理 Artifact、执行工作和验证结果；
+- 然后提出一个金融专业场景下尚未被充分测量的能力问题；
+- 最后用 CFO-WorkBench 来研究这个问题。
+
+**AI 是研究语言，金融是研究对象，CFO 是组织视角。**
+
+这就是我的选择。
+
+# **一、先把 Work Agent 这篇 Survey 真正用起来**
+
+你说的论文是：
+
+Work Agents: Systems, Capabilities, and Optimization，arXiv:2610.35845。
+
+[阅读论文原文](https://arxiv.org/abs/2610.35845?utm_source=chatgpt.com)。
+
+这篇 Survey 的 Introduction 开头其实非常适合我们借鉴。
+
+它的第一句话就把技术发展放在最前面：
+
+Foundation Models 在 reasoning、planning 和 tool-use 上的进步，正在扩大 Agent 可以承担的工作范围。
+
+随后它提出一个变化：
+
+Agent 的职责正在从短小、范围明确的任务，扩展到需要维持总体目标、协调多个阶段，并持续把工作推进到完成的大型任务。
+
+接下来，它从 SWE、Office、Web/Computer Use、Enterprise Operations、Scientific Research 等方向举例，说明人们已经开始把真实工作交给 Agent。
+
+最后才定义 Work Agent：
+
+**Foundation Model + Runtime Harness + Stateful Digital Workspace → Verifiable Work Outcome。**
+
+这篇论文最重要的变化是把研究单位从模型的一次回答或一次工具调用，提升到完整的工作执行过程。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org+1
+
+
+
+这对我们的启发非常大。
+
+## **1.1 它实际上给了我们一个 AI 领域的研究框架**
+
+## **Work Agent 的系统视角**
+
+**Task**
+
+用户委托什么工作？目标、约束、权限、完成条件是什么？
+
+**Model + Harness**
+
+模型负责理解、推理和决策；Harness 负责上下文、工具、记忆、执行控制和恢复。
+
+**Workspace**
+
+文件、应用、记录、任务和其他参与者组成的工作环境。
+
+**Work Outcome**
+
+Agent 最终产生的答案、文件、状态变化和工作成果。
+
+**Verification**
+
+通过可观察证据检查结果是否满足任务要求。
+
+根据 Work Agents Survey 的六要素框架整理。Model 与 Harness 合起来构成 Work Agent。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org+1
+
+我们应该直接使用这套语言。
+
+因为这意味着论文研究的对象不再是：
+
+模型能不能回答一道金融题？
+
+而是：
+
+**Work Agent 能不能在一个企业财务 Workspace 中，完成被委托的专业工作，并交付经过验证的结果？**
+
+这是更符合 AI Agent 领域的表述。
+
+## **1.2 还有两个概念，我们必须重点使用**
+
+Survey 提出了两个相互独立的维度：
+
+| 维度               | 含义                                   | Agent 面临的困难     |
+| ---------------- | ------------------------------------ | --------------- |
+| Work Openness    | 工作所需的对象、信息、接口和规则是否需要在执行过程中发现         | 自主发现相关文件、信息和依赖  |
+| Work Persistence | Agent 的责任是否在交付时结束，还是要跨阶段、反馈和外部事件持续承担 | 维护状态、处理新信息、重新验证 |
+
+这里纠正一个术语：你之前说的 `self-open`，我理解你指的是 **Work Openness**。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org
+
+
+
+我认为这会成为我们论文很重要的切入点。
+
+因为你的 CFO 题包有一个特点：
+
+用户只给 Agent 一个企业工作委托，材料分散在多个文件和目录中，Agent 必须自己找到需要的资料、理解业务关系、判断适用规则，再完成 Excel、Word 等交付。
+
+这对应较高的 Work Openness。
+
+但现有任务主要是在完成一次委托后交付结果，责任随交付结束。因此它的 Work Persistence 相对较低。
+
+也就是说：
+
+## **CFO-WorkBench 在 Work Agent 空间中的位置**
+
+# **High**
+
+**Work Openness**
+
+需要自主发现材料、规则和依赖
+
+# **Lower**
+
+**Work Persistence**
+
+目前主要是单次委托，完成交付后结束
+
+Workspace-level Work Agent
+
+这是根据目前题包任务协议作出的初步定位，不代表每道题都处于完全相同的位置。
+
+这里有一个很重要的决定：
+
+**我们应该以 Workspace-level Work Agent 为当前研究对象，而不是直接把自己定义成 Cowork Agent Benchmark。**
+
+为什么？下面解释。
+
+# **二、Cowork 和 Work Openness 是两件不同的事情**
+
+你说的 co-work 场景，我也专门去看了两篇：
+
+- CoworkEnv。
+- Cowork-Gym。
+
+它们的研究对象是人与 Agent 在共享 Workspace 中共同完成工作。
+
+例如，Cowork-Gym 的 Introduction 讲了这样一个问题：
+
+Agent 正在完成一项工作，但用户可能在过程中补充信息、修改要求，甚至直接修改共享文件。
+
+于是 Agent 必须重新读取文件，理解新的要求，修正已有计划，并更新受影响的工作产物。
+
+它通过 Stateful User Simulator 让用户能够在对话中反馈，也能够直接修改共享 Workspace，构建了 64.9K 个环境。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org+1
+
+
+
+CoworkEnv 则强调：
+
+- 多轮用户交互；
+- 多服务工具调用；
+- 动态工作区状态；
+- 权限和禁止操作；
+- 任务完成后的状态检查；
+- Teacher 轨迹和 SFT/RL。
+
+例如，一项付款账户变更请求，Agent 需要查找邮件、历史交易和相关业务记录，确认风险后决定是否执行。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org+1
+
+
+
+两者的区别可以这样理解：
+
+|      | Work Agent / Workspace-level               | Cowork Agent                               |
+| ---- | ------------------------------------------ | ------------------------------------------ |
+| 工作方式 | Agent 自主完成一项委托                             | 用户与 Agent 共同推进工作                           |
+| 用户参与 | 可以只有初始委托                                   | 用户持续参与                                     |
+| 工作区  | 可以是静态初始材料                                  | 可能持续被用户和 Agent 修改                          |
+| 关键问题 | 发现什么、如何判断、如何交付                             | 如何沟通、适应变化、协作和修订                            |
+| 重要能力 | Discovery、Reasoning、Execution、Verification | 还包括 Clarification、Adaptation、Collaboration |
+
+所以我们目前不能因为题目涉及多文件，就说它是 Cowork。
+
+但这条路线可以成为我们后续扩展的方向：
+
+例如 CFO 先委托 Agent 做资金分析，之后财资部门修改银行流水，会计部门补充一笔凭证，CFO 又要求改变资金安排。Agent 需要保留之前的判断、识别哪些结果失效，并重新完成交付。
+
+这才是金融 Cowork 场景。
+
+**我的建议：当前论文做 Workspace-level Financial Work Agent，Cowork 作为后续扩展，不要为了追热点强行改变现有题包的性质。**
+
+# **三、WorkFactory、WorkBorne 这些论文，究竟是怎么讲故事的？**
+
+你说它们比较偏 AI，我认为观察得很准确。
+
+不过我不认为它们浅。它们的写法有一个共同特点：
+
+**不从某个职业到底有多复杂开始，而是先识别 Agent 技术发展中的一个具体瓶颈，再把这个瓶颈变成一个可以建模、可以实现、可以实验验证的研究问题。**
+
+我们应该学习这一点。
+
+## **3.1 WorkFactory：它的故事是怎样的？**
+
+论文：WorkFactory: Turning Professional Intents into Executable Work for Scalable Agent Training。
+
+[论文原文](https://arxiv.org/abs/2610.37161?utm_source=chatgpt.com)。
+
+它的逻辑非常值得我们学习。
+
+**第一步：提出 Agent 训练的需求。**
+
+Work Agent 要学会完成真实职业工作，需要大量多样化的任务和可靠的 Teacher Demonstrations。
+
+**第二步：发现任务合成中的瓶颈。**
+
+如果只让模型生成任务和文件，很容易出现一个问题：
+
+题目要求完成某项工作，但完成工作需要的关键信息可能根本不在文件中，或者不同文件之间互相矛盾。
+
+这样 Teacher 即使能力很强，也无法完成任务。
+
+**第三步：提出技术机制。**
+
+WorkFactory 的核心是：
+
+**Professional Intent**
+
+从职业、技能和真实交付物构建任务意图。
+
+**Information Support Graph**
+
+规划完成目标交付物需要哪些信息，以及这些信息在哪里。
+
+**Task Instantiation**
+
+把信息规划转化成具体工作区和文件。
+
+**Probe Execution + Repair**
+
+让执行者从可见材料出发尝试完成工作，发现缺失和矛盾，再修复环境。
+
+**Teacher Trajectories → SFT**
+
+收集可靠的执行轨迹，用于训练 WorkPilot。
+
+它最终构建了 112,686 个任务，覆盖 612 种职业，并通过消融实验验证规划和修复组件的作用。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org+2
+
+
+
+它真正的贡献是：
+
+**如何规模化构造信息完整、能够真正执行的职业任务，从而产生高质量 Agent 训练数据。**
+
+注意，它的主线是 Training Data / Task Synthesis。
+
+## **3.2 WorkBorne：它的故事更加接近我们现在的工作**
+
+论文：WorkBorne: Discovering Agentic Tasks from Real-World Artifact Transitions。
+
+[论文原文](https://arxiv.org/abs/2610.14915?utm_source=chatgpt.com)。
+
+先纠正一下拼写：你说的 WorkBorn，论文名称是 WorkBorne。
+
+它的 Introduction 非常值得我们仔细学习。
+
+它首先观察到：
+
+随着 Terminal Agent 逐渐能够承担复杂专业工作，训练和评测越来越依赖长程交互轨迹。
+
+但真正能够诱发长程执行的任务并不容易构造。
+
+为什么？
+
+作者指出了两种构造路线的缺陷：
+
+| 路线                   | 做法                | 问题                  |
+| -------------------- | ----------------- | ------------------- |
+| Instruction-oriented | 先生成任务指令，再生成工作环境   | 环境可能缺乏真实工作中的丰富性和复杂性 |
+| Resource-oriented    | 先收集真实文件，再从文件中生成任务 | 任务可能退化为读文件、写摘要等简单操作 |
+
+作者认为，这两种方法没有很好地把真实工作材料与复杂任务要求结合起来。
+
+于是提出一个非常漂亮的抽象：
+
+**3W：Who works on What Input toward What Output。**
+
+也就是：
+
+谁，利用哪些输入材料，完成什么输出。
+
+例如：
+
+## **WorkBorne 的 Artifact Transition**
+
+**Input Artifacts**
+
+原始文件、材料、记录
+
+**Output Artifacts**
+
+完成后的文件、模型、报告
+
+**Transition**
+
+Agent 为了把输入转化为目标输出，需要执行什么工作？如何组合、修改和整合材料？
+
+这里的 Transition 是研究对象的关键，不是简单的文件格式转换。
+
+接着它把 Artifact Corpus Construction、Transition Discovery、Task Instantiation 连接起来，形成可以执行的 Agent 任务。
+
+最终构建了：
+
+- 1,061 个 Artifact Corpora；
+- 7,882 个任务环境；
+- 15,485 条执行轨迹；
+- 53.6% 的轨迹超过 30 个 Assistant Turns。
+
+而且它做了一个关键消融：加入 Transition Modeling 后，平均执行长度从 27.8 轮增加到 44.5 轮。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org+1
+
+
+
+这篇论文值得我们借鉴的地方是：
+
+**它没有把文件数量当作任务复杂度，而是研究输入产物与目标产物之间究竟存在什么工作关系。**
+
+这句话对 CFO-WorkBench 非常重要。
+
+例如，我们的一道财务题：
+
+- 输入：合同、银行流水、会计凭证、税务资料；
+- 中间工作：判断交易主体、合同条件、期间和适用规则；
+- 输出：付款意见、资金安排、调整分录或财务报告。
+
+我们真正感兴趣的是中间这段工作关系。
+
+WorkBorne 研究通用的 Artifact Transition。
+
+我们可以进一步研究：**在企业财务中，Artifact Transition 如何受到专业财务语义和业务规则的约束。**
+
+这是一个很有潜力的结合点，但目前只能作为我们的研究假设，不能直接宣称已经有了新的 Transition 算法。
+
+## **3.3 WorkGenesis：另一个值得放进 Related Work 的研究**
+
+WorkGenesis: Building the Worlds That Teach Agents to Work。
+
+[论文原文](https://arxiv.org/abs/2609.39325?utm_source=chatgpt.com)。
+
+它提出：
+
+- Evidence-Based Work Construction：从真实文件证据出发构造任务和材料；
+- Execution-Guided Consistency Verification：让参考交付物经过执行和评分检查，发现 Agent、任务或 Rubric 的缺陷，再迭代修复。
+
+它构造 20K 工作任务训练 Fx-Work-35B，并在多个职业工作 Benchmark 上评估。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org+1
+
+
+
+它与我们在材料、业务证据、Golden 和评分质量上的工作有较强方法关联。
+
+因此，我们也不能把“用真实材料构造任务”“执行后检查题目是否合理”单独声称为创新。
+
+## **3.4 这几篇论文的共同写作方式**
+
+## **AI Agent 论文的常见 Research Story 结构**
+
+1. **Capability Evolution**
+
+   Agent 能力发展到了什么程度？
+2. **Technical Bottleneck**
+
+   当前 Agent 训练、任务构造或评测还存在什么具体问题？
+3. **Existing Paradigms**
+
+   现有方法为什么还没有解决这个问题？
+4. **New Abstraction**
+
+   能不能重新定义一个任务单位、信息关系或工作机制？
+5. **Framework**
+
+   把这个抽象变成可以执行的系统。
+6. **Empirical Evidence**
+
+   用规模、消融、轨迹、模型表现证明这个方法确实有用。
+
+你看，这就是你说的那种 AI 味道。
+
+它们的 Introduction 都在围绕一个明确的技术问题展开。
+
+但我们需要进一步决定：我们的论文究竟要提出一个新的 Agent 方法，还是研究一个特定专业领域中的 Agent 能力？
+
+我的选择是后者。
+
+理由是我们现在拥有的是金融专业工作任务、材料、规则、Golden 和评分体系，暂时没有 WorkFactory 那种大规模通用训练数据生产贡献，也没有 WorkBorne 那种通用 Artifact Transition 发现算法。
+
+我们不应该为了让论文看起来更 AI，强行把自己包装成通用 Agent 框架论文。
+
+# **四、把 AI 研究与金融专业研究真正接起来**
+
+这是最关键的部分。
+
+如果我们只写 Work Agent，故事会太宽。
+
+如果只写 CFO 和财务专业判断，故事又容易变成传统金融 Benchmark。
+
+所以我认为应该研究两者交界处的一个问题：
+
+**Work Agent 在开放的企业财务工作空间中，如何把分散的业务证据转化为专业正确的财务工作结果？**
+
+为什么是这个问题？
+
+因为我们看到两组研究正在分别发展。
+
+## **4.1 AI 侧：研究如何让 Agent 完成工作**
+
+| 研究                 | 核心研究对象                         |
+| ------------------ | ------------------------------ |
+| Work Agents Survey | 工作执行的系统、能力、开放性与持续性             |
+| WorkFactory        | 专业任务合成与训练轨迹                    |
+| WorkBorne          | 基于真实 Artifact Transition 的任务发现 |
+| WorkGenesis        | 真实证据驱动的任务构造和执行验证               |
+| Cowork-Gym         | 人与 Agent 在动态共享 Workspace 中协作   |
+| CoworkEnv          | 多轮、多服务、可执行的 Cowork 环境          |
+
+这些研究主要围绕工作执行、环境、数据、轨迹和验证展开。
+
+## **4.2 金融侧：研究如何让 Agent 完成专业财务工作**
+
+这里有几篇我们不能绕开的论文。
+
+[FinWorkBench (Finch: Finance and Accounting Cowork Benchmark)](https://images.openai.com/static-rsc-4/rDPHHGBZARKl6MFVmHEYzsOwIRKk6l3M1Dlzfmm0Oiy0jCwnjAMSzW2lcdIXdyi3aOUZj6K_yEI5KyKIgKdHegktkeihaZfiU_F6bbCs6UOGUpMfGiaQbgUbvXbOBOQVHk16QtUxUKN-B1qq-ybJ7bG1hhWalg_dSwqJ_Q_uT_U?purpose=inline)
+
+**FINCH / FinWorkBench**
+
+真实企业财务 Workspace，跨文件检索、计算、建模、验证和报告。172 个 Composite Workflows、384 个任务。
+
+[论文原文](https://arxiv.org/abs/2512.13168?utm_source=chatgpt.com)
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org+1
+
+[Ahmer Inam (@ahmer_inam) on X](https://images.openai.com/static-rsc-4/tIM2F_0nAXvuku22rmHOQEC1FhwNqfhiu1qYDhc14mn7rdVL4MdjIKTTWaVJtE-B6gMOTDrZnJW4fILeqvD00qpNK7tsWtGGg6nWLOacIt1U6I4XRx6mVx4KMKabwd155EPhXR6suriOTg9Uqyp37-pClnNhtkeu8ZC0o19Vy3M?purpose=inline)
+
+**DAYJOB**
+
+金融专业委托中，Agent 必须主动发现隐含要求、错误前提和必要的专业处理。130 项任务，其中 80 项金融任务。
+
+[论文原文](https://arxiv.org/abs/2610.01306?utm_source=chatgpt.com)
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org
+
+[ATLAS-Finance: Evaluating AI Agents Inside a Bank | Handshake](https://images.openai.com/static-rsc-4/bELbnq5ex4JIp47BOkLcakHVtvHGhAXq22uNXHer_KWjRYB49F4q0TpePgrNA4Lyyttc17hRpgkx-fhBImUcjDLn83AuJgjSHkEHr7qVVAnfm0LBooKjACLUKBhUuP1WwiaqhkrUMaMjXWCCOddbnA21FpFESJo-LC0pCvdaAoI?purpose=inline)
+
+**ATLAS-Finance**
+
+13 家模拟金融机构，100 项投资银行工作。Agent 自主发现邮件、聊天、文件和日历中的信息，完成金融模型。
+
+[论文原文](https://arxiv.org/abs/2611.22085?utm_source=chatgpt.com)
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org+1
+
+[Building and Understanding Modern AI Agents: A Deep, Practical Guide from Recent Financial Agent Research (2025) | by Jyoti Dabass, Ph.D. | AI in Plain English | Medium](https://images.openai.com/static-rsc-4/sK-z45vducm4il2FZbUj9l3qe7W4FM3hIZKtRumkRVnCYb-452N7R9xMQ0MUvOt9e-U_Wy4USAEaG78Sfxbu__eK8FhaEtCSfwu0cHjlWJs0_4O_3QqIqDaYf0AS7w6JsPkZ7iLZFZpu7LnIdWTWWfq_lWPpWJupfEZvJRR8B74?purpose=inline)
+
+**EnterpriseArena**
+
+在 132 个月的动态企业环境中，研究 CFO 式资源配置、资金约束和长期不确定性。
+
+[论文原文](https://arxiv.org/abs/2603.23638?utm_source=chatgpt.com)
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org
+
+此外，APEX-Accounting、FinancialAuditBench 也已经研究了会计和审计专业工作。
+
+这意味着我们现在面临一个很有意思的局面：
+
+AI 领域已经有 Work Agent 的系统和任务构造研究。
+
+金融领域已经有真实财务工作和专业判断的评测。
+
+那么，我们还能研究什么？
+
+我认为答案应该落到两者之间。
+
+# **五、我们真正的 Gap 应该怎么定义？**
+
+现在到了最重要的研究决策。
+
+我认为需要先排除三个容易走偏的方向。
+
+### **方向 A：Work Openness**
+
+研究 Agent 能不能自己发现工作空间中的信息、文件、规则和依赖。
+
+这个方向有价值，但 Work Agent Survey 已经把 Work Openness 明确定义为一个工作条件维度；ATLAS-Finance、DAYJOB、WorkBorne 等也已经覆盖了很多相关能力。我们不能把它当成自己的独立创新。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org+2
+
+
+
+### **方向 B：Artifact Transition**
+
+研究 Agent 能不能把输入文件转化为目标文件。
+
+WorkBorne 已经提出 Artifact Transition，WorkFactory 也已经研究信息支持关系和目标交付物。
+
+所以单纯研究文件输入到文件输出的转换，竞争会非常激烈。
+
+### **方向 C：CFO / Enterprise Finance**
+
+研究 Agent 能不能处理企业财务管理工作。
+
+这个方向已经有 FINCH、DAYJOB、ATLAS-Finance、EnterpriseArena 等研究。
+
+所以直接说现有 Benchmark 没有测试企业财务工作，也站不住脚。
+
+## **5.1 我认为值得争取的交叉问题**
+
+把三者结合起来：
+
+## **候选研究问题：Financially Valid Work Execution**
+
+开放工作空间中的金融专业语义正确性
+
+**第一层：Workspace Discovery**
+
+Agent 能否找到真正相关的企业财务材料，发现不同文件之间的关联？
+
+**第二层：Financial Semantic Interpretation**
+
+Agent 能否理解材料背后的业务事实，识别适用的专业规则、主体、期间和条件？
+
+**第三层：Professional Judgment**
+
+Agent 能否基于证据和规则形成正确的财务处理、计算和判断？
+
+**第四层：Judgment Propagation**
+
+上游判断能否正确传递到下游金额、分类、台账、申报表和报告？
+
+**Auditable Work Outcome**
+
+最终工作成果正确、证据可追溯、不同交付物之间保持一致。
+
+我认为这才是我们应该重点研究的东西。
+
+这里的关键在于：
+
+WorkBorne 研究的是 Artifact 之间如何发生转换。
+
+我们希望研究的是：
+
+**当这些 Artifact 承载企业财务事实时，Agent 能否正确理解其中的财务语义，并遵守专业规则完成工作转换。**
+
+例如：
+
+一个合同文件、一份银行流水、一张会计凭证，分别只是三个文件。
+
+但财务专业人员需要知道：
+
+- 它们是否指向同一笔经济业务？
+- 交易主体是否一致？
+- 发生时间和会计期间是否一致？
+- 合同中的付款条件是否已经满足？
+- 税务处理和会计处理分别适用什么规则？
+- 最终哪些金额应该进入哪一张表？
+
+Agent 即使成功读取全部文件，也可能在这些问题上犯错。
+
+这就是我们希望从 AI Agent 的工作执行能力进一步研究的专业层。
+
+我建议暂时把它称为：
+
+**Evidence-to-Judgment-to-Deliverable（EJD）**
+
+即：
+
+证据 → 专业判断 → 工作交付。
+
+这是我们自己的研究组织框架，现阶段先作为候选概念，后续必须通过文献竞争和任务级实验确认其独特性。
+
+## **5.2 为什么要从 CFO 视角出发？**
+
+这里需要把 CFO 的作用讲准确。
+
+CFO 在这篇论文里主要提供一个企业组织视角。
+
+企业财务工作并不是一个单一领域：
+
+- 会计掌握账务和确认信息；
+- 税务掌握税法、资格和申报条件；
+- 财资掌握资金和融资状态；
+- 内控掌握授权和风险控制；
+- 财务共享掌握结算和往来记录；
+- FP&A 掌握预算、预测和经营分析。
+
+企业财务管理需要将这些信息放在同一个企业管理目标下理解。
+
+因此，我们可以从 CFO 所统筹的企业财务组织出发，研究不同职能的业务事实和专业规则如何进入 Agent 的工作空间，以及它们如何影响最终财务结果。
+
+这里有个重要区别：
+
+- EnterpriseArena 研究 CFO 式的长期资源配置。
+- 我们研究 CFO 管理视角下的日常企业财务专业工作。
+
+前者关注企业资源行动和长期状态变化，后者关注专业证据、规则、判断及其交付结果。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arxiv.org+1
+
+
+
+我们也不应该直接声称研究了多 Agent 组织协作。当前主要是单个 Agent 完成跨职能材料处理；只有加入角色分工、责任交接、审批和动态协作实验，才能进一步提出 Organizational Work Systems 的研究主张。
+
+# **六、我最终选择的 Research Story**
+
+现在把前面的内容全部串起来。
+
+我建议将论文定位为：
+
+推荐研究定位
+
+# **CFO-WorkBench**
+
+**Benchmarking Work Agents on Evidence-Grounded Enterprise Finance Tasks**
+
+面向证据驱动企业财务工作的 Work Agent 评测基准。
+
+核心研究问题：
+
+*Can work agents reliably discover, interpret, and integrate distributed financial evidence and professional constraints to produce verifiable enterprise finance deliverables?*
+
+这才是我认为最有潜力的一版。
+
+## **6.1 整个 Story 的五幕结构**
+
+1. **The Evolution of Work Agents**
+
+   基础模型的推理、规划和工具调用能力不断发展，Agent 开始从回答问题走向执行完整的数字化工作。
+
+   研究重心从单次输出转向委托任务的完整执行与结果验证。
+2. **The Rise of Agentic Work Execution**
+
+   AI 领域已经出现 Work Agent、Task Synthesis、Artifact Transition 和 Cowork 等研究。
+
+   这些研究解决 Agent 如何发现任务、构建工作环境、组织信息、执行操作和验证结果。
+3. **The Challenge of Professional Work**
+
+   当 Agent 进入专业领域，仅完成文件操作和任务流程还不够。
+
+   工作成果还必须满足专业知识、业务事实、领域规则和结果约束。
+4. **Enterprise Finance as a Research Setting**
+
+   企业财务是一个具有代表性的专业工作环境。
+
+   不同财务职能掌握分散的证据和规则，而企业财务处理要求这些信息形成正确、一致的专业判断。
+5. **CFO-WorkBench**
+
+   构建面向企业财务工作的 Workspace-level Agent Benchmark，研究 Agent 能否发现证据、理解专业规则、完成财务判断，并将判断转化为可验证的工作成果。
+
+这五幕有一个很重要的逻辑：
+
+第一幕讲技术为什么发展到这里。
+
+第二幕讲 AI 研究者已经在解决什么。
+
+第三幕讲专业工作对 Agent 提出了什么额外要求。
+
+第四幕讲为什么金融是值得研究的场景。
+
+第五幕才讲我们的研究。
+
+## **6.2 可以直接用于和导师讨论的 Research Story**
+
+下面这一版，我会把它当成真正的 Research Story 来写，而非直接当作 Introduction。
+
+# CFO-WorkBench: Research Story
+
+## From General Work Execution to Domain-Grounded Financial Work
+
+### 1. The Evolution of Work Agents
+
+Recent advances in foundation models have expanded the capabilities of AI agents from language generation and question answering toward the execution of delegated digital work. With improvements in reasoning, planning, and tool use, modern agents can operate through runtime harnesses, explore stateful workspaces, interact with</script>
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+<script>
+document.getElementById("rendered").innerHTML = marked.parse(document.getElementById("source").textContent, {gfm:true});
+</script>
+<footer>学习博客 · CFO-WorkBench: Research Story</footer>
+</main>
+</div>
+</body>
+</html>
