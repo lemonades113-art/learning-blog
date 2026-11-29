@@ -89,9 +89,16 @@
 <p>这三题的共同点也值得注意：题面都很短，给出岗位、业务目标、截止时点和交付要求；关键规则、历史事实和冲突材料分散在附件中。Agent 需要从材料中恢复业务事实，再生成 Excel 底稿和 Word 管理汇报。</p>
 
 <h2 id="audit">三、FinancialAuditBench：与 ICA01 最接近，但任务单位更集中在审计工作底稿</h2>
-<p><span class="tag warn">任务原件数据集当前为私有</span> <a href="https://arxiv.org/abs/2609.32835" target="_blank" rel="noopener">论文</a> · <a href="https://github.com/modus-audit/financial-audit-bench" target="_blank" rel="noopener">公开代码仓库</a> · <a href="https://huggingface.co/datasets/modusaudit/FinancialAuditBench" target="_blank" rel="noopener">数据集页面</a></p>
+<p><span class="tag warn">完整 90 题数据访问受限；官方公开了代表性任务运行</span> <a href="https://arxiv.org/abs/2609.32835" target="_blank" rel="noopener">论文</a> · <a href="https://github.com/modus-audit/financial-audit-bench" target="_blank" rel="noopener">公开代码仓库</a> · <a href="https://huggingface.co/datasets/modusaudit/FinancialAuditBench" target="_blank" rel="noopener">数据集页面</a> · <a href="https://modusalliance.com/insights/introducing-financial-audit-bench/" target="_blank" rel="noopener">官方任务案例</a></p>
 <h3>3.1 它实际让 Agent 做什么？</h3>
-<p>FinancialAuditBench 有 90 项任务，分成 45 项 workpaper completion 和 45 项 review。Completion 从空白工作底稿模板开始，按要求执行审计程序并记录发现；Review 从已经填写的模型底稿开始，检查并修正错误。任务分布在 6 个合成审计项目中，平均每个 engagement binder 有 179 份文件。</p>
+<p>FinancialAuditBench 有 90 项任务，分成 45 项 workpaper completion 和 45 项 review。Completion 从空白工作底稿模板开始，按要求执行审计程序并记录发现；Review 从已经填写的模型底稿开始，检查并修正错误。任务分布在 6 个合成审计项目中，平均每个 engagement binder 有 179 份文件。公开数据集的 rubric 每题约 7–17 条判据。</p>
+<p>虽然完整任务数据页说明需要登录授权才能下载，但 Modus 官方介绍页展示了三项样题运行：现金工作底稿、应收账款工作底稿、日记账分录完整性检查。</p>
+<ul>
+<li><strong>Cash workpaper：</strong>任务要求完成现金工作底稿，确认 308 万美元年末余额，测试银行调节、截止和银行间转账，并评估未保险存款集中度。工作簿模板本身列出 31 项程序，分布在 7 个标签页。</li>
+<li><strong>Accounts receivable：</strong>Agent 对应收账款工作底稿执行审计程序，公开失败案例显示模型几乎完成全部检查，但对坏账准备的期后收款测试不足。</li>
+<li><strong>Journal entry completeness：</strong>任务要求证明一个包含 838 条记录的分录总体完整，并滚动核对 21 个科目。</li>
+</ul>
+<p>这些例子说明 FinancialAuditBench 的任务并不只是“填一张表”。它把审计程序、外部证据、计划重要性、工作底稿记录和逐项复核组织在一个具体审计程序中。</p>
 <p>公开代码说明了任务目录结构：每道任务有 instruction、起始工作簿和 rubric；同一 engagement 的 PBC 记录、审计师直接证据和计划文件放在共享 binder 中。Review 任务与 Completion 任务成对，使用同一套支持材料。</p>
 <h3>3.2 与 ICA01 对照</h3>
 <div class="table-wrap"><table><thead><tr><th>FinancialAuditBench</th><th>ICA01</th></tr></thead><tbody>
