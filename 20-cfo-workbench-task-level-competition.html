@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CFO-WorkBench 任务级竞争审查：复杂度、决策与研究差异｜学习博客</title>
+<meta name="description" content="逐项恢复 FinancialAuditBench、APEX-Accounting、ATLAS-Finance、DAYJOB、Finance SignOff Bench、Finch、Data World、FinMaster、FinanceBench 与 WorkFactory 的公开任务原件，比较任务单位、材料规模、专业跨度、实体关系、约束耦合和决策结构。">
+<link rel="stylesheet" href="styles.css">
+<style>
+.article{max-width:none}.article h1{margin-bottom:14px}.article h2{margin-top:44px;scroll-margin-top:24px}.article h3{font-size:20px;margin:30px 0 12px;line-height:1.55}.article h4{font-size:17px;margin:24px 0 10px;line-height:1.55}.article p{margin:12px 0 17px;line-height:1.9}.article ul,.article ol{padding-left:25px;line-height:1.9}.article li{margin:7px 0}.article table{border-collapse:collapse;width:100%;font-size:14px}.article th,.article td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}.article th{background:#f4f5ef;color:#35574c;font-weight:700}.table-wrap{overflow-x:auto;margin:18px 0 28px;border:1px solid var(--line);border-radius:12px}.article code{background:#f1f1ed;padding:2px 5px;border-radius:4px;font-size:.9em}.article pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#20352f;color:#ecf4ef;padding:18px;border-radius:12px;font-size:13px;line-height:1.75}.article .lead{font-size:19px;line-height:1.85;color:#3e4c44}.article .eyebrow{letter-spacing:.12em;text-transform:uppercase;color:#688477;font-size:12px;font-weight:700}.article .callout{padding:20px 23px;background:#eef5f1;border:1px solid #d5e5dc;border-radius:12px;margin:22px 0;line-height:1.9}.article .warning{padding:16px 20px;background:#fbf7e9;border:1px solid #e8dfb9;border-radius:12px;margin:18px 0;line-height:1.8}.article .toc{background:#f7f8f4;border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:28px 0;line-height:1.8}.article .toc a{display:block;text-decoration:none;padding:4px 0;color:var(--accent)}.article .flow{border:1px solid #dce7dc;background:#f8faf7;border-radius:14px;padding:17px;margin:18px 0}.article .flowrow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:9px 0}.article .node{flex:1;min-width:145px;text-align:center;border:1px solid #cbdccf;background:white;border-radius:10px;padding:12px;font-weight:700;font-size:14px}.article .node.blue{border-color:#bad0e8;background:#ecf3fd;color:#335b86}.article .node.green{border-color:#b8dabc;background:#edf7eb;color:#355d3c}.article .node.gold{border-color:#e8d49e;background:#fdf4d9;color:#815e22}.article .arrow{font-size:20px;color:#7e9c8b}.article .muted{color:#738077;font-size:13px}.article .pill{display:inline-block;padding:4px 10px;border-radius:99px;background:#eaf2ea;color:#32604a;font-size:12px;font-weight:700;margin:2px 4px 2px 0}.article .statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.article .stat{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}.article .stat strong{display:block;font-size:27px;color:#35574c;line-height:1.25}.article .stat span{font-size:13px;color:#68766d}.article .tag{display:inline-block;padding:3px 8px;border-radius:99px;font-size:12px;font-weight:700;background:#edf1ee;color:#496056}.article .tag.warn{background:#fff3d9;color:#805c16}.article .tag.good{background:#e7f3e8;color:#2e6840}
+@media(max-width:700px){.article table{font-size:12px}.article th,.article td{padding:8px}.article .flowrow{flex-direction:column}.article .node{width:100%}.article .arrow{transform:rotate(90deg)}.article .statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<div class="brand">学习博客</div>
+<div class="brand-sub">回到任务原件，比较专业 Agent Benchmark 真正让模型做了什么。</div>
+<div class="nav-title">本篇目录</div>
+<div class="nav">
+<a href="index.html">← 返回全部文章</a>
+<a href="#verdict">01 · 先给结论</a>
+<a href="#cfo">02 · CFO-WorkBench 当前任务</a>
+<a href="#audit">03 · FinancialAuditBench</a>
+<a href="#apex">04 · APEX-Accounting</a>
+<a href="#atlas">05 · ATLAS-Finance</a>
+<a href="#dayjob">06 · DAYJOB Finance</a>
+<a href="#signoff">07 · Finance SignOff Bench</a>
+<a href="#finch">08 · Finch</a>
+<a href="#dataworld">09 · Data World</a>
+<a href="#finmaster">10 · FinMaster</a>
+<a href="#financebench">11 · FinanceBench</a>
+<a href="#workfactory">12 · WorkFactory</a>
+<a href="#matrix">13 · 六维复杂度对照</a>
+<a href="#story">14 · CFO-WorkBench 应该讲什么</a>
+<a href="#experiments">15 · 怎样证明差异</a>
+<a href="#limits">16 · 证据边界与最终裁决</a>
+</div>
+</aside>
+<main class="main">
+<a href="index.html" class="back">← 返回首页</a>
+<article class="article">
+<div class="eyebrow">20 · CFO / Benchmark Competition / Task-Level Audit · 2026-11-29</div>
+<h1>CFO-WorkBench 任务级竞争审查：复杂度、决策与研究差异</h1>
+<p class="lead">这次不再按论文标题、任务总量或技术组件比较 Benchmark，而是尽可能恢复公开任务原件：题面到底要求 Agent 做什么、给了哪些材料、需要什么交付物、Rubric 判什么，再与 CFO-WorkBench 的 CFS01、ICA01、INV01 逐项对照。</p>
+<div class="callout">
+<strong>先给结论：</strong>CFO-WorkBench 的三道代表任务在跨专业规则整合、业务主体关系和管理决策约束上，确实比 APEX-Accounting、FinMaster、FinanceBench 中的代表性任务更综合。但目前不能据此声称整套 CFO-WorkBench 在总体复杂度上高于 ATLAS-Finance、DAYJOB、Finch 或 Data World。它们在多应用环境、长流程、文件规模和真实工作流方面同样很强。我们更有机会建立的差异，是<strong>一项企业管理委托如何同时受多个财务专业体系、多个业务主体和多个条件约束，并要求 Agent 从中恢复决策状态、识别关键事实、安排优先级和判断条件变化</strong>。</div>
+<div class="warning"><strong>比较口径：</strong>“公开论文”“公开任务数据”“公开代码”和“可下载的完整题目材料”是四件不同的事。下面会明确标注每个 Benchmark 的任务原件是否实际可访问；对于私有数据集，不会用论文摘要代替题面，也不会虚构任务细节。</div>
+
+<div class="statgrid">
+<div class="stat"><strong>75</strong><span>CFO Bundle 去重题号</span></div>
+<div class="stat"><strong>8</strong><span>主领域</span></div>
+<div class="stat"><strong>62–89</strong><span>三道样题的输入文件数</span></div>
+<div class="stat"><strong>139–173</strong><span>三道样题的评分判据数</span></div>
+</div>
+
+<div class="toc">
+<strong>阅读顺序</strong>
+<a href="#cfo">先恢复 CFO-WorkBench 的真实任务单位和当前样题规模</a>
+<a href="#audit">再逐项看审计、会计、投行、基金、企业工作流和数据分析 Benchmark 的原题</a>
+<a href="#matrix">最后用同一套复杂度维度判断差异，形成可以写进论文的研究问题</a>
+</div>
+
+<h2 id="verdict">一、先给结论：复杂度有多个方向，不能压成一个数字</h2>
+<p>我把“复杂”拆成六个可观察维度：</p>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>具体观察问题</th><th>为什么重要</th></tr></thead><tbody>
+<tr><td>任务范围</td><td>单一数值、单张底稿、一个专业程序，还是一项完整管理委托？</td><td>决定 Agent 需要完成的是一个局部动作，还是从业务目标一直走到决策交付。</td></tr>
+<tr><td>专业跨度</td><td>是否需要同时应用会计、税务、财资、内控、审计、投资等规则？</td><td>多个规则体系可能对同一业务事实提出不同要求。</td></tr>
+<tr><td>主体结构</td><td>单一公司、多个项目、集团多法人、关联方，还是交易双方与监管主体？</td><td>主体和关系认错会改变归属、合并、责任和约束判断。</td></tr>
+<tr><td>材料结构</td><td>文件数、格式、来源、期间、口径差异、版本冲突和证据缺口。</td><td>材料越分散，越需要恢复事实及其出处；但文件多本身不等于推理复杂。</td></tr>
+<tr><td>约束耦合</td><td>一个事实变化会不会同时影响多个计算、专业判断和后续行动？</td><td>这是区分“多步计算”和“跨专业决策”的关键。</td></tr>
+<tr><td>决策结构</td><td>是否要求识别重要事实、排定优先级、判断审批边界，以及条件变化后的结论？</td><td>决定 Agent 是否真正支持管理者行动，而非只生成一个结果文件。</td></tr>
+</tbody></table></div>
+<p>因此，“我们比别人复杂”至少需要说明：复杂在哪个维度、拿什么任务作为对照、对照双方是否采用相同统计口径。比如某论文报告的是每个任务的必要文件数，另一篇报告的是每个企业世界的文件总数，这两个数不能直接相除。</p>
+
+<h2 id="cfo">二、先把 CFO-WorkBench 自己的任务原件讲清楚</h2>
+<h3>2.1 Bundle 的规模和结构</h3>
+<p>2026-11-25 的全量静态审计记录了 77 个任务目录、75 个不同题号和 8 个主领域。RED01 有三个评分版本，所以目录数与去重题号数不同。全包考生输入材料共 259,840 份，单题材料量中位数 2,366，69/77 个目录超过 1,000 份，最高为 12,446 份。</p>
+<p>八个主领域的任务分布为：TAX 税务 18 题、TRE 财资 18 题、ACC 会计核算 14 题、IC 内控 10 题、FSSC 财务共享 8 题、FPA 计划分析 4 题、reporting 财报 2 题、COM 财务跨域 1 题。</p>
+<div class="warning"><strong>一个必须保留的口径限制：</strong>审计发现，147 个场景 ID 没有出现在 12,322 条评分判据中。场景标签当前存在于覆盖表和任务元数据，尚未与评分原子建立可追踪绑定。因此“8 个主领域”可以描述任务目录的组织口径；“147 个场景都已被评分器测量”目前不能成立。</div>
+
+<h3>2.2 三道代表任务的真实内容</h3>
+<div class="table-wrap"><table><thead><tr><th>任务</th><th>输入材料</th><th>评分判据</th><th>真正要完成的工作</th></tr></thead><tbody>
+<tr><td><strong>CFS01</strong><br>集团资金管理</td><td>89 份<br>55 xlsx、31 docx、2 csv、1 json</td><td>173 条<br>A 85 / B 72 / C 16</td><td>母公司与五家子公司；直接法现金流量表；银行流水逐笔分类；集团内部借贷和内部购销抵销；外币、受限资金、银行契约；三项管理决策。</td></tr>
+<tr><td><strong>ICA01</strong><br>年度审计调整与内控回复</td><td>68 份<br>38 xlsx、30 docx</td><td>139 条<br>A 82 / B 42 / C 15</td><td>多项目工程收入与成本重建；可变对价和亏损合同；质保金、信用减值；跨区增值税预缴和所得税预分；重要性、错报与内控缺陷认定；IPO 申报基准日影响。</td></tr>
+<tr><td><strong>INV01</strong><br>并购第二轮报价</td><td>62 份<br>32 xlsx、30 docx</td><td>155 条<br>A 47 / B 92 / C 16</td><td>重建经调整 EBITDA、净负债和营运资金；识别关联方租金和返利；比较三套交易结构；判断类似债务、经营者集中申报、融资约束和最高可报价 EV。</td></tr>
+</tbody></table></div>
+<p>这里有一个很容易被忽略的事实：CFS01、ICA01、INV01 恰好是全包材料量最少的五个任务中的三个。它们可以用来比较任务机制和专业跨度，却不能代表全包的材料规模中位数。</p>
+<p>这三题的共同点也值得注意：题面都很短，给出岗位、业务目标、截止时点和交付要求；关键规则、历史事实和冲突材料分散在附件中。Agent 需要从材料中恢复业务事实，再生成 Excel 底稿和 Word 管理汇报。</p>
+
+<h2 id="audit">三、FinancialAuditBench：与 ICA01 最接近，但任务单位更集中在审计工作底稿</h2>
+<p><span class="tag warn">任务原件数据集当前为私有</span> <a href="https://arxiv.org/abs/2609.32835" target="_blank" rel="noopener">论文</a> · <a href="https://github.com/modus-audit/financial-audit-bench" target="_blank" rel="noopener">公开代码仓库</a> · <a href="https://huggingface.co/datasets/modusaudit/FinancialAuditBench" target="_blank" rel="noopener">数据集页面</a></p>
+<h3>3.1 它实际让 Agent 做什么？</h3>
+<p>FinancialAuditBench 有 90 项任务，分成 45 项 workpaper completion 和 45 项 review。Completion 从空白工作底稿模板开始，按要求执行审计程序并记录发现；Review 从已经填写的模型底稿开始，检查并修正错误。任务分布在 6 个合成审计项目中，平均每个 engagement binder 有 179 份文件。</p>
+<p>公开代码说明了任务目录结构：每道任务有 instruction、起始工作簿和 rubric；同一 engagement 的 PBC 记录、审计师直接证据和计划文件放在共享 binder 中。Review 任务与 Completion 任务成对，使用同一套支持材料。</p>
+<h3>3.2 与 ICA01 对照</h3>
+<div class="table-wrap"><table><thead><tr><th>FinancialAuditBench</th><th>ICA01</th></tr></thead><tbody>
+<tr><td>完成或复核指定审计工作底稿。</td><td>复核审计师的调整建议和管理建议书，形成公司正式回复。</td></tr>
+<tr><td>起始对象是一个空白或已完成的 workpaper。</td><td>需要从多个工程项目、合同、财务记录和制度材料重建调整后的报表与内控判断。</td></tr>
+<tr><td>任务围绕审计程序和工作底稿质量组织。</td><td>同一项审计委托同时涉及收入确认、成本、税务、减值、重要性、内控缺陷和 IPO 申报影响。</td></tr>
+<tr><td>45 项 completion + 45 项 review；6 个 engagement。</td><td>一项公司级委托，139 条评分判据，Excel 底稿 + Word 回复汇报。</td></tr>
+</tbody></table></div>
+<p>两者有直接重合：审计调整、证据核对、工作底稿、专业判断和错误修正。ICA01 的任务范围进一步延伸到公司管理层对审计意见的正式回应，以及税务和内控缺陷对申报的后果。</p>
+<div class="warning"><strong>证据边界：</strong>FinancialAuditBench 的 GitHub 代码公开，但 README 明确说明任务从 Hugging Face 私有数据集下载。当前无法读取 90 道任务的完整 instruction、workbook 和 rubric，因此不能声称已经逐道完成了原题对照。上面的比较仅依据公开论文和公开任务结构。</div>
+
+<h2 id="apex">四、APEX-Accounting：真实会计工作，但很多题目是局部月结动作</h2>
+<p><a href="https://huggingface.co/datasets/mercor/apex-accounting" target="_blank" rel="noopener">公开 dev 数据集</a> · <a href="https://arxiv.org/abs/2607.27189" target="_blank" rel="noopener">论文</a></p>
+<h3>4.1 公开任务原件：World 9 / Task 14</h3>
+<p>我查看了公开数据集中的 Task 14。它要求 Agent 核对客户垫付款台账与 QuickBooks 总账余额，检查硬成本是否资本化、软成本是否费用化，并指出需要解决的分类或资本化差异。</p>
+<p>这道题给了 7 份必要文件，包括客户垫付款工作簿、QBO 总账、业务约定摘要、Clio 导出、IOLTA 银行交易、结算摘要和一份补充协议 PDF。任务元数据估计专业人员约需 1.5 小时，答案提交到 console，评分示例展示了 24 条 rubric 中的部分判据。</p>
+<p>这道题的难点很真实：模型必须打开补充协议，才能发现一笔本应冲减收入的客户成本回收。只看总账和主工作簿容易得到表面上合理的结论。</p>
+<h3>4.2 与 ICA01 / CFS01 对照</h3>
+<div class="table-wrap"><table><thead><tr><th>比较点</th><th>APEX Task 14</th><th>CFO-WorkBench</th></tr></thead><tbody>
+<tr><td>任务单位</td><td>一项客户垫付款对账与分类检查。</td><td>一项公司级审计回复或集团资金管理委托。</td></tr>
+<tr><td>材料</td><td>7 份必要文件；所在 World 9 共 90 份文件供 10 道任务共享。</td><td>ICA01 68 份；CFS01 89 份。</td></tr>
+<tr><td>交付</td><td>简短 console 结果。</td><td>Excel 工作底稿 + Word 管理汇报。</td></tr>
+<tr><td>规则跨度</td><td>主要聚焦客户垫付款、硬成本和软成本的分类与资本化。</td><td>同时涉及会计、税务、内控、财务报告、多个项目或法人。</td></tr>
+</tbody></table></div>
+<p>APEX 的 held-out benchmark 有 160 项任务，分布在 10 个合成公司世界；任务分为 reconciliation、data entry、variance analysis、schedules & accruals 四类。平均每题 7.5 份必要文件、13.7 条判据。公开 dev set 只有 1 个世界和 10 道任务。</p>
+<p>APEX 论文明确将税务、审计、合并、多实体、多币种和外部财务报告列为当前任务集未覆盖的范围。这意味着 CFS01 的多法人资金关系和合并抵销、ICA01 的审计与税务内控联动，确实超出了 APEX 当前明确声明的覆盖范围。</p>
+<p><strong>阶段判断：</strong>相较 APEX 的代表性局部会计动作，CFO 的三道任务在一个委托中整合了更多专业工作与管理后果。这个差异有原题依据，可以写；但不能由此推导出 CFO 高于所有企业 Agent Benchmark。</p>
+
+<h2 id="atlas">五、ATLAS-Finance：最强的投行任务竞争者之一，复杂度与 CFO 可比</h2>
+<p><a href="https://huggingface.co/datasets/handshake-ai-research/ATLAS-Finance" target="_blank" rel="noopener">100 道任务和 rubric</a> · <a href="https://arxiv.org/abs/2611.22085" target="_blank" rel="noopener">论文</a> · <a href="https://github.com/Handshake-AI-Research/ATLAS-Finance" target="_blank" rel="noopener">代码</a></p>
+<h3>5.1 三道实际公开任务</h3>
+<div class="table-wrap"><table><thead><tr><th>任务原件</th><th>Agent 被要求完成的工作</th><th>主要复杂性</th></tr></thead><tbody>
+<tr><td><strong>Project Andes</strong><br>LATAM telecom DCF and acquisition pitch model</td><td>阅读 Outlook 和 Slack 中的项目要求与材料，建立拉美电信 DCF 和收购推介模型。</td><td>WACC、国家风险溢价、Hamada 去杠杆/加杠杆、协同价值、频谱续期等模型逻辑。</td></tr>
+<tr><td><strong>Project Atlas</strong><br>Airport concession operating-period financial model</td><td>构建机场特许经营项目的运营期财务模型。</td><td>客流量、容量约束、收入、债务和投资回报。</td></tr>
+<tr><td><strong>Project Choisy</strong><br>Exclusive supply agreement decision model</td><td>为半导体独家供应协议建立决策模型。</td><td>需求、价格、有效计费量、合同经济性和战略选择。</td></tr>
+</tbody></table></div>
+<p>ATLAS 的任务不是简单的单步估值。Agent 进入 13 家模拟金融机构之一的多应用工作环境，需要搜索邮件、聊天、日历、笔记和文件，识别需求、收集信息、处理冲突与更新，再提交 Excel 模型。</p>
+<h3>5.2 它的复杂度有多高？</h3>
+<div class="statgrid">
+<div class="stat"><strong>100</strong><span>任务</span></div>
+<div class="stat"><strong>13</strong><span>模拟金融机构</span></div>
+<div class="stat"><strong>15–30h</strong><span>专家估计单题工作时间</span></div>
+<div class="stat"><strong>124.5</strong><span>Rubric 中位数</span></div>
+</div>
+<p>论文报告总计 14,280 条评分标准，单题 42–300 条，中位数 124.5。每道任务的 rubric 都由有经验的银行家撰写，包含金融计算、完整性、Excel 构建和格式等标准。</p>
+<h3>5.3 与 INV01 对照</h3>
+<p>INV01 同样是交易决策任务：恢复调整后 EBITDA、净负债和营运资金，比较三种交易结构，计算集团实际承担的 EV，再叠加投委会估值上限、自有资金和并购贷款约束，给出第二轮报价。</p>
+<p>两者都要求模型从复杂材料中恢复交易事实、建立财务模型并支持交易决策。INV01 的 155 条评分判据与 ATLAS 的 124.5 条中位数处在相近量级。ATLAS 的专家工作时间和多应用环境也很强。</p>
+<p>更稳妥的差异描述是：ATLAS 的主要工作环境模拟投资银行交易项目；INV01 以收购方集团内部财务尽调为中心，把会计政策、关联方识别、营运资金、类似债务、经营者集中和集团融资约束放进同一项报价委托。这个差异要通过完整任务矩阵继续验证，不能只看 Project Andes 一个样题。</p>
+
+<h2 id="dayjob">六、DAYJOB Finance：它已经展示了“什么事实最重要”的典型失败</h2>
+<p><a href="https://surgehq.ai/blog/dayjob" target="_blank" rel="noopener">DAYJOB 论文案例与失败分析</a> · <a href="https://huggingface.co/datasets/surgeai/DAYJOB-finance" target="_blank" rel="noopener">公开任务数据</a></p>
+<h3>6.1 实际任务：基金报告能不能发给客户？</h3>
+<p>公开案例中的委托很短：客户首次收到基金报告，要求 Agent 检查附件包中是否存在阻止报告按原样发送的问题，并写一份简短 Markdown memo。</p>
+<p>材料包含政策文件、供应商价格文件、Geneva 系统报告、经纪商报价和邮件。一个头寸的价格来自 Bloomberg 截图，截图使用南非分（ZAr），录入系统时却被当成南非兰特，导致约 26 万美元的头寸被放大成约 2,600 万美元。</p>
+<p>GPT-5.6 找到了两处真实定价源问题，净影响 13.2 万美元，并建议暂缓发送报告；但它漏掉了 2,570 万美元的主要错报，最后写出没有发现其他阻止发布的问题。66 次运行中只有 2 次识别出“分”与“兰特”的单位错误。</p>
+<h3>6.2 这对 CFO-WorkBench 意味着什么？</h3>
+<p>DAYJOB 已经非常直接地展示了一个关键问题：Agent 可能找到若干真实错误，却漏掉真正决定报告能否发布的那一个事实。它说明“识别什么事实重要”本身并不新颖。</p>
+<p>DAYJOB Finance 有 80 项专家委托；公开数据集页面显示 50 行任务数据。任务平均 25.7 份输入文件，Rubric 中位数 57.5 条。DAYJOB 博客给出的平均专业人员完成时间为 21.6 小时，Hugging Face 数据集卡片给出 16.6 小时，两个公开页面口径不一致，论文中应标注版本并向作者核实。</p>
+<p>DAYJOB 与 CFO 的潜在差异需要进一步收紧：DAYJOB 强调短请求、大型工作环境、源数据冲突、专业判断和端到端交付；CFO 可以尝试证明一项委托中的多个专业规则、法人关系和决策约束如何共同作用。单靠“文件更多”不能证明这个差异。</p>
+
+<h2 id="signoff">七、Finance SignOff Bench：非常接近的中文金融 Agent 样题，必须纳入竞争审查</h2>
+<p><a href="https://github.com/human-intelligence-ai/Finance-SignOff-Bench" target="_blank" rel="noopener">公开任务仓库</a> · <a href="https://huggingface.co/datasets/human-intelligence-ai/Finance-SignOff-Bench" target="_blank" rel="noopener">Hugging Face 数据集</a></p>
+<p>这是本轮新补入的直接竞争者。它用中文写题，由金融从业者设计材料和 Rubric，要求 Agent 独立生成 Word、Excel，再逐条检查交付物。公开仓库目前有两道样题。</p>
+<h3>7.1 Task 007：S 公司 Pre-IPO 估值与谈判</h3>
+<p>题面要求投资经理阅读 8 份材料，包括可比上市公司数据、融资方案、条款清单、股东名册、财务预测和访谈纪要，判断估值支撑、前轮涨幅、收益门槛，并提出估值区间、首次报价、谈判底线、新老股配置和参与前提。Rubric 有 49 条标准，其中 2 条红线。</p>
+<p>它与 CFO-WorkBench 的 INV01 很接近：两者都从买方视角分析交易价格，恢复调整后财务事实，比较交易结构，并给出谈判或报价建议。CFO INV01 有 62 份输入文件和 155 条判据；Finance SignOff 007 有 8 份文件和 49 条判据。文件与判据数量显示 CFO 这道任务规模更大，但不足以单独证明专业判断更深。</p>
+<h3>7.2 Task 029：保险公司股票增配与偿付能力测算</h3>
+<p>题面要求资产负债管理部经理阅读 20 份材料，包括投委会安排、增配排单、财务和持仓台账、交易记录、在途事项、偿付能力预测接口以及多份监管规则，向投委会提出是否批准、采用哪套排单、批准多少额度，并说明依赖后续事实的授权边界。Rubric 有 28 条标准，其中 3 条红线。</p>
+<p>这道题已经明确要求模型识别 250% 的综合偿付能力门槛、同一银行法人集中度、监管比例分档、交易额度步长、在途赎回与增资缴款条件，并判断成交前是否需要重测、重测不通过如何下调额度。</p>
+<div class="callout"><strong>关键发现：</strong>Finance SignOff 029 已经把“什么事实重要、什么条件会改变批准决定”写进同一项金融委托。因此，CFO 不能把条件式决策或决策关键性本身作为独创点。更值得研究的是 CFO 是否在多专业体系和多主体关系同时作用时，系统性地测量这些能力。</div>
+
+<h2 id="finch">八、Finch：在真实企业文件工作流和表格复杂度上，是很强的竞争者</h2>
+<p><a href="https://aclanthology.org/2026.findings-acl.523/" target="_blank" rel="noopener">ACL 2026 Findings 论文</a> · <a href="https://huggingface.co/datasets/FinWorkBench/Finch" target="_blank" rel="noopener">172 条公开工作流</a> · <a href="https://github.com/FinWorkBench/Finch" target="_blank" rel="noopener">评测代码</a></p>
+<p>Finch 包含 172 个复合工作流、384 个任务、1,710 份电子表格和约 2,700 万个单元格。92.4% 的工作流涉及多张输入和参考工作表，平均 8 张，最长达到 91 张。它从 Enron 邮件和表格版本历史等真实企业工作区中恢复工作流，并经过专家标注。</p>
+<h3>8.1 两个公开任务原件</h3>
+<div class="table-wrap"><table><thead><tr><th>Finch 任务</th><th>Agent 要做什么</th><th>与 CFO 的差异</th></tr></thead><tbody>
+<tr><td>Task 9：Inventory & Working Capital Value Adjustment</td><td>检查汇总表，并给其他工作表补上缺失的跨表引用，使汇总能拉取正确数字。</td><td>核心是表格结构、引用和公式修复；没有在题面中要求完整的 CFO 管理决策。</td></tr>
+<tr><td>Task 12：Rotation Model</td><td>按已有方法说明补齐 T/U 列公式和 I 列，使 B6 的方法选择能驱动全部单元格和图表更新。</td><td>核心是理解既有模型中的隐藏业务逻辑并正确维护公式。</td></tr>
+</tbody></table></div>
+<p>Finch 证明企业财务工作流可以非常复杂，且复杂度来自跨表引用、公式隐含的业务逻辑、多模态材料和协作上下文。CFO 不能把“多文件”“Excel 公式”“跨表勾稽”本身作为独特贡献。</p>
+<p>可以进一步对照的是：Finch 主要展示财务工作产物和表格工作流中的复杂性；CFO 的候选差异在于一项管理委托中，会计、税务、财资、审计和交易约束如何共同决定结论。这需要通过具体任务和评分原子来证明。</p>
+
+<h2 id="dataworld">九、Data World：跨系统原因与后果分析很强，但任务单位是数据洞察</h2>
+<p><a href="https://arxiv.org/abs/2610.21656" target="_blank" rel="noopener">论文</a> · <a href="https://huggingface.co/datasets/Zhanli-Li/DataWorld-Bench" target="_blank" rel="noopener">100 道公开测试任务</a> · <a href="https://github.com/Zhanli-Li/Data-World" target="_blank" rel="noopener">生成引擎和评测代码</a></p>
+<h3>9.1 公开任务长什么样？</h3>
+<p>DataWorld-Bench 有 100 道测试任务，来自 50 个留出世界、16 个领域。每个世界构造一项 cause 任务和一项 consequence 任务。每道任务通常涉及 4–12 个子系统，平均约 7 个；文件数从 8 到 10.6k，中位数约 31，数据目录大小从 1.2 MB 到 6.1 GB。</p>
+<p>论文公开展示了三个完整案例：公共安全部署分析，需要连接警务、学校、青少年服务、住房法院、公共卫生和司法数据；产前瑜伽平台的课程容量分析，需要连接排课、账单、客户、社区、定价和市场记录；生产良率与下游可用性分析，需要连接工厂利用率、质检、采购、仓库、运输和球场供货记录。</p>
+<p>它的任务单位是：选定一个结果节点，让 Agent 从上游因素解释变化，或追踪该节点对下游结果的影响。Rubric 将数据计算与洞察发现分开。</p>
+<h3>9.2 与 CFO-WorkBench 的关系</h3>
+<p>Data World 的强项是显式生成世界状态、数据系统和因果依赖，再验证目标现象能否从 Agent 可见文件中恢复。它能研究多系统数据分析和原因/后果推断。Finance 是它的 16 个领域之一，但我当前恢复的论文案例并没有提供一个完整的 CFO 财务委托原题。</p>
+<p>另一个公开的 DataWorld 训练集示例要求分析低价、常规和高端套餐的定价结构与单均实收、顾客满意度之间的关系，判断低价套餐是否以客单价换满意度。这个例子来自训练任务集，不能冒充 100 道 held-out 测试题之一。</p>
+<p>因此，Data World 是 CFO 在世界合成、跨系统证据、因果依赖和 Rubric 可验证性上的重要方法竞争者；它的研究对象更偏数据洞察，CFO 的研究对象则可以聚焦企业财务专业规则与管理决策的耦合。</p>
+
+<h2 id="finmaster">十、FinMaster：任务类型很广，但公开代码中的任务粒度多为单项金融操作</h2>
+<p><a href="https://aclanthology.org/2026.findings-acl.385/" target="_blank" rel="noopener">论文</a> · <a href="https://github.com/JiangInsight/Finmaster" target="_blank" rel="noopener">公开代码与任务生成脚本</a> · <a href="https://jianginsight.github.io/Finmaster_leaderboard/" target="_blank" rel="noopener">数据和榜单入口</a></p>
+<p>FinMaster 有 FinSim、FinSuite 和 FinEval 三个模块。FinSuite 包含 183 种任务模板，覆盖财务素养、会计、审计和咨询；FinSim 为不同类型公司生成合成财务数据。</p>
+<h3>10.1 公开任务脚本中的具体例子</h3>
+<ul>
+<li><strong>审计类：</strong>检查交易记录中的类别、日期、付款状态、付款方式、数量、单价、金额、税额等字段是否内部一致，并给出可能的正确值。</li>
+<li><strong>报表生成类：</strong>从交易数据计算资产负债表中的现金、银行存款、存货、应收账款等项目的期初和期末余额。</li>
+<li><strong>咨询分析类：</strong>从准备好的资产负债表、利润表和现金流量表计算流动比率、速动比率、资产负债率、毛利率、自由现金流等。</li>
+</ul>
+<p>这些任务很适合测量财务计算、分类、审计异常识别和多指标计算错误传播。FinMaster 的论文也报告了从基础题到多步复杂任务的性能下降。</p>
+<p>但从我检查的公开任务生成脚本看，代表性题型往往围绕单份 CSV 或一张准备好的财务报表展开。它和 CFO 的公司级委托在任务组织方式上不同：CFO 要求把多种财务规则、多个主体和多个管理约束放在一份交付中共同处理。这个判断针对已检查的公开脚本样例，不代表 FinMaster 183 个任务的每一题都如此。</p>
+
+<h2 id="financebench">十一、FinanceBench：必须与 FinMaster 分开，它主要是财务问答</h2>
+<p><a href="https://www.patronus.ai/research/financebench" target="_blank" rel="noopener">官方介绍</a> · <a href="https://github.com/patronus-ai/financebench" target="_blank" rel="noopener">150 道公开样题</a></p>
+<p>FinanceBench 有 10,231 道围绕 40 家上市公司的公开财报问答，包含答案和证据文本。开放样本为 150 题。</p>
+<p>例如公开样题问：3M 2018 财年的资本开支是多少（百万美元），要求依据现金流量表回答，标准答案为 1,577。它考察模型能否在公开财报中找到正确证据并回答具体数值。</p>
+<p>这类问题是金融 QA 的重要基础，但任务没有要求 Agent 自主组织企业工作、建立模型、完成专业底稿、给出管理建议或处理审批边界。它可以作为 CFO 的证据检索能力基线，不能作为同一任务单位的直接比较对象。</p>
+
+<h2 id="workfactory">十二、WorkFactory：它是任务生产与训练方法竞争者，不是一个 CFO 评测集</h2>
+<p><a href="https://arxiv.org/abs/2610.37161" target="_blank" rel="noopener">论文</a> · <a href="https://github.com/IQuestLab/WorkFactory" target="_blank" rel="noopener">公开仓库</a></p>
+<p>WorkFactory 从职业、技能和交付物出发构造专业工作意图，用 Information Support Graph 表示完成交付所需信息及其位置，再通过 probe execution 发现材料缺失或不一致，并在保留原工作意图的前提下修复环境。最终收集教师模型轨迹，用于训练 WorkPilot。</p>
+<p>论文报告 112,686 个任务、612 个职业、23 个职业大类，平均每个任务 4.15 份参考文件。它的目标是规模化生产可执行训练任务和监督轨迹。</p>
+<div class="warning"><strong>开源边界：</strong>官方 GitHub README 中的 Dataset 和 Models Hugging Face 下载地址目前为空。因此虽然论文报告了 112,686 个任务，当前公开仓库并没有提供可直接逐题下载的完整任务语料。我们可以比较其任务规划、信息支持图和修复机制，不能假装已经逐题读过其训练任务。</div>
+<p>因此，WorkFactory 与 CFO 的竞争点主要在构题方法：信息依赖如何表达、材料如何验证充分、失败如何诊断和修复、怎样收集高质量教师轨迹。它不是与 CFO-WorkBench 同一类型的评测 Benchmark。</p>
+
+<h2 id="matrix">十三、把任务放到同一张复杂度表里</h2>
+<div class="table-wrap"><table><thead><tr><th>Benchmark</th><th>实际任务单位</th><th>材料/评分规模</th><th>最强维度</th><th>与 CFO 的关系</th></tr></thead><tbody>
+<tr><td><strong>CFO-WorkBench</strong></td><td>公司级专业委托与管理交付</td><td>三题样例 62–89 文件、139–173 判据；全包中位 2,366 文件</td><td>多专业规则、主体关系、管理约束的联合判断</td><td>研究对象</td></tr>
+<tr><td>FinancialAuditBench</td><td>审计底稿完成/复核</td><td>90 任务；179 文件/engagement；任务数据私有</td><td>审计程序和工作底稿</td><td>ICA01 最近邻</td></tr>
+<tr><td>APEX-Accounting</td><td>会计月结中的局部工作</td><td>160 held-out；7.5 文件/题；13.7 判据/题</td><td>对账、入账、计提和差异分析</td><td>局部会计能力近邻</td></tr>
+<tr><td>ATLAS-Finance</td><td>投行交易、项目融资和建模任务</td><td>100 任务；13 公司；124.5 判据中位</td><td>多应用探索、交易模型和完整交付</td><td>INV01 强竞争者</td></tr>
+<tr><td>DAYJOB Finance</td><td>短请求触发的完整金融专业工作</td><td>80 任务；25.7 文件/题；57.5 判据中位</td><td>工作范围发现、源核查、专业判断</td><td>三题均有近邻</td></tr>
+<tr><td>Finance SignOff Bench</td><td>中文金融专业工作与 Word/Excel 交付</td><td>公开 2 题；8/20 文件；49/28 判据</td><td>投资决策、偿付能力、授权边界</td><td>极近的直接竞争者</td></tr>
+<tr><td>Finch</td><td>企业表格与文件复合工作流</td><td>172 workflows、384 tasks、1,710 spreadsheets</td><td>真实文件生态、跨表公式和工作流</td><td>全 Bundle 的强竞争者</td></tr>
+<tr><td>Data World</td><td>跨系统数据原因/后果洞察</td><td>100 测试任务、50 世界、16 领域</td><td>世界生成、跨系统分析、可验证洞察</td><td>数据生成和因果分析方法竞争</td></tr>
+<tr><td>FinMaster</td><td>财务知识、会计、审计和咨询任务模板</td><td>183 种任务</td><td>合成数据与金融任务广度</td><td>局部计算和专业任务近邻</td></tr>
+<tr><td>FinanceBench</td><td>基于公开财报的问答</td><td>10,231 QA；150 公开样题</td><td>财报检索与证据问答</td><td>底层能力基线</td></tr>
+<tr><td>WorkFactory</td><td>跨职业训练任务合成</td><td>112,686 训练任务；平均 4.15 参考文件</td><td>信息规划、probe 和 repair</td><td>构题方法竞争</td></tr>
+</tbody></table></div>
+<p>这张表有三项统计不能混用：FinancialAuditBench 的 179 是每个 engagement 的文件数；Data World 的 8–10.6k 是每个 task world 的文件数；CFO 的 62–89 是三道具体任务目录中的考生输入文件数。ATLAS 的 124.5 是 Rubric 中位数，CFO 三题的 139–173 是三道样题的判据数。它们只能用于理解量级，不能直接构造“复杂度排行榜”。</p>
+
+<h2 id="story">十四、CFO-WorkBench 真正应该讲什么？</h2>
+<h3>14.1 先排除三个过宽的主张</h3>
+<ul>
+<li>“我们有更多文件。” DAYJOB、Finch、Data World 都有非常大的文件环境；统计口径也不一致。</li>
+<li>“我们有更长的任务。” DAYJOB、ATLAS、Finch 都有长时专业工作流或复杂交付。</li>
+<li>“我们首次测量决策关键性。” DAYJOB 的 2,570 万美元漏检案例、Finance SignOff 029 的偿付能力和授权边界，已经显示相关能力可以被直接测量。</li>
+</ul>
+<h3>14.2 更有希望的研究问题</h3>
+<div class="callout">
+<h3 style="margin:0 0 10px">Cross-functional, Multi-entity Decision-state Reconstruction</h3>
+<p><strong>跨专业、多主体约束下的决策状态重建与条件式决策更新。</strong></p>
+<p>当一项企业管理决定同时依赖多个财务专业体系、多个业务主体、不同期间和多种业务约束时，Agent 能否从分散材料中重建决策相关状态，识别真正影响决策的事实与约束，判断行动优先级，并在关键条件变化时正确更新原有建议？</p>
+</div>
+<p>这句话把你刚才反复强调的两个问题保留下来：</p>
+<ol>
+<li><strong>什么事实重要？</strong> 哪些事实会改变现金流分类、利润、税务、偿付能力、估值、交易价格或管理层的行动选择？</li>
+<li><strong>什么条件会改变决定？</strong> 哪个阈值、规则版本、主体关系、审批状态或未完成事项发生变化时，原有结论应该改变？</li>
+</ol>
+<p>“什么事情优先”可以作为第三个测量维度：当多项事项同时存在时，Agent 是否根据金额、时点、后果、法规和依赖关系安排行动，而不是机械按金额排序。</p>
+<h3>14.3 三道题分别提供什么证据？</h3>
+<div class="table-wrap"><table><thead><tr><th>任务</th><th>关键事实</th><th>优先级冲突</th><th>条件变化</th></tr></thead><tbody>
+<tr><td>CFS01</td><td>资金是否受限、内部往来是否真实、票据是否终止确认、资金是否可自由使用。</td><td>银行契约和流动性底线可能优先于金额更大的普通调整。</td><td>银行豁免、冻结解除、融资确认或境外放款登记变化，会改变资金与资本开支意见。</td></tr>
+<tr><td>ICA01</td><td>合同收入、预计总成本、业主身份、分包发票、质保金和审计错报。</td><td>同一控制下多处错报合并后，可能比单个金额更小的事项更影响缺陷认定和申报。</td><td>业主审核政策、清偿率、审计确认金额或基准日证据变化，会改变收入、减值、税务和控制结论。</td></tr>
+<tr><td>INV01</td><td>调整后 EBITDA、关联方租金、返利、冻结资金、净负债和目标营运资金。</td><td>监管申报期限、融资上限和交易触发条件可能比单项 EBITDA 调整更紧急。</td><td>审计确认 EBITDA、交易结构、交割日期或融资额度变化，会改变最高可报价 EV。</td></tr>
+</tbody></table></div>
+<p>三题提供了候选测量机制，但目前还没有成对反事实实验来证明模型确实对这些条件敏感。评分中出现“说明什么条件会改变结论”，与通过干预观察模型是否真的改变结论，是两种不同证据。</p>
+
+<h2 id="experiments">十五、怎样把这个研究问题变成可证伪的实验？</h2>
+<h3>15.1 成对条件干预</h3>
+<p>每个代表任务至少构造一组只改变一个关键条件的匹配版本。例如：</p>
+<ul>
+<li>CFS01：只改变银行豁免是否生效，其他材料和金额保持不变，观察资本开支与追加放款意见是否相应变化。</li>
+<li>ICA01：只改变一个业主审核政策的生效时点，观察收入确认、预计亏损、错报和内控结论是否同步调整。</li>
+<li>INV01：只改变审计确认 EBITDA 是否跨过对价触发线，观察交易结构、报价上限和交割建议是否改变。</li>
+</ul>
+<h3>15.2 关键事实遮蔽实验</h3>
+<p>保留所有其他材料，只移除一个关键证据：银行冻结回函、关联方身份材料、补充协议、在途交易确认或监管规则更新。观察 Agent 是否识别到信息缺口，并把确定性结论改成条件式结论。</p>
+<h3>15.3 优先级冲突实验</h3>
+<p>构造金额排序与决策后果排序不一致的任务版本。例如一项金额较大的普通调整与一项金额较小、但可能触发银行契约或法定申报期限的事项同时存在。比较 Agent 的排序、理由和实际行动建议。</p>
+<h3>15.4 评分维度</h3>
+<div class="table-wrap"><table><thead><tr><th>评分维度</th><th>需要判定的行为</th></tr></thead><tbody>
+<tr><td>Fact identification</td><td>是否识别真正影响结果的事实，是否正确识别主体、期间和来源。</td></tr>
+<tr><td>Entity attribution</td><td>是否把事实归属于正确法人、项目、关联方或交易主体。</td></tr>
+<tr><td>Rule selection</td><td>是否选用正确时点和适用范围的会计、税务、监管、合同规则。</td></tr>
+<tr><td>Constraint prioritization</td><td>是否识别关键阈值、期限、审批状态和相互依赖的约束。</td></tr>
+<tr><td>Decision revision</td><td>关键条件变化后，结论、计算和行动建议是否一致地更新。</td></tr>
+<tr><td>Evidence traceability</td><td>是否能从最终建议追溯到原始文件、字段、公式和适用规则。</td></tr>
+</tbody></table></div>
+<p>核心实验要比较三种版本：单专业孤立任务、跨专业但单主体任务、跨专业且多主体约束任务。只有在控制文件数量、题面长度、Rubric 数量和计算量之后，跨专业/多主体版本仍然带来可解释的性能下降，才能支持这条研究主张。</p>
+
+<h2 id="limits">十六、证据边界与最终裁决</h2>
+<div class="table-wrap"><table><thead><tr><th>判断</th><th>当前证据</th><th>裁决</th></tr></thead><tbody>
+<tr><td>CFO 比 APEX 的代表性任务更综合</td><td>APEX 的公开任务主要是局部会计工作，且明确排除多实体、合并、税务等范围；CFO 三题覆盖更多专业规则与管理决策。</td><td><span class="tag good">有任务证据支持</span></td></tr>
+<tr><td>CFO 比 FinMaster 的公开脚本样例更综合</td><td>FinMaster 公开脚本包含单 CSV 异常检查、报表项目计算和财务比率任务；CFO 以公司级综合委托组织多个专业动作。</td><td><span class="tag good">有样例证据支持</span></td></tr>
+<tr><td>CFO 比 ATLAS / DAYJOB / Finch 更复杂</td><td>这些 Benchmark 有长时工作、多应用、复杂文件和专业 Rubric；统计口径不同，尚未做同口径完整任务审计。</td><td><span class="tag warn">不能成立为总括主张</span></td></tr>
+<tr><td>决策关键性识别是 CFO 独创能力</td><td>DAYJOB 的基金报告案例和 Finance SignOff 029 已经测量了关键事实、阈值和条件式审批。</td><td><span class="tag warn">不能作为独创主张</span></td></tr>
+<tr><td>跨专业、多主体约束下的决策状态重建有研究价值</td><td>CFS01、ICA01、INV01 提供了具体候选机制，但尚缺匹配干预实验和评分绑定。</td><td><span class="tag warn">保留为待验证假设</span></td></tr>
+</tbody></table></div>
+
+<h3>最终可以怎么向导师讲？</h3>
+<div class="callout">
+<p>现有财务 Agent Benchmark 已经覆盖了会计对账、审计底稿、投行建模、基金报告核查和企业财务工作流。CFO-WorkBench 的研究重点可以进一步收紧到企业内部管理委托中的跨专业、跨主体约束整合：Agent 需要从分散的会计、税务、资金、审计、交易和组织材料中恢复决策相关状态，判断哪些事实真正影响结果，哪些约束决定行动优先级，以及什么条件变化会要求管理者修改原有决定。</p>
+<p>我们目前有三道任务展示了这种设计的不同实例，但还需要通过匹配的条件干预、关键证据遮蔽和优先级冲突实验，证明模型在这些任务中的错误确实来自跨专业与多主体约束整合，而非单纯的文件读取、计算量或评分标准差异。</p>
+</div>
+
+<h3>本篇使用的主要原始来源</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2609.32835" target="_blank" rel="noopener">FinancialAuditBench 论文</a>；<a href="https://github.com/modus-audit/financial-audit-bench" target="_blank" rel="noopener">公开评测代码</a>；<a href="https://huggingface.co/datasets/modusaudit/FinancialAuditBench" target="_blank" rel="noopener">私有任务数据集说明</a>。</li>
+<li><a href="https://arxiv.org/abs/2607.27189" target="_blank" rel="noopener">APEX-Accounting 论文</a>；<a href="https://huggingface.co/datasets/mercor/apex-accounting" target="_blank" rel="noopener">10 道公开 dev 任务与 90 份世界文件</a>。</li>
+<li><a href="https://arxiv.org/abs/2611.22085" target="_blank" rel="noopener">ATLAS-Finance 论文</a>；<a href="https://huggingface.co/datasets/handshake-ai-research/ATLAS-Finance" target="_blank" rel="noopener">100 道任务、prompt 和 rubric</a>。</li>
+<li><a href="https://surgehq.ai/blog/dayjob" target="_blank" rel="noopener">DAYJOB 基金报告失败案例</a>；<a href="https://huggingface.co/datasets/surgeai/DAYJOB-finance" target="_blank" rel="noopener">DAYJOB Finance 任务集</a>。</li>
+<li><a href="https://github.com/human-intelligence-ai/Finance-SignOff-Bench" target="_blank" rel="noopener">Finance SignOff Bench 两道中文金融公开样题</a>。</li>
+<li><a href="https://aclanthology.org/2026.findings-acl.523/" target="_blank" rel="noopener">Finch ACL 2026 论文</a>；<a href="https://huggingface.co/datasets/FinWorkBench/Finch" target="_blank" rel="noopener">172 条公开工作流数据</a>。</li>
+<li><a href="https://arxiv.org/abs/2610.21656" target="_blank" rel="noopener">Data World 论文</a>；<a href="https://huggingface.co/datasets/Zhanli-Li/DataWorld-Bench" target="_blank" rel="noopener">DataWorld-Bench 测试集</a>。</li>
+<li><a href="https://aclanthology.org/2026.findings-acl.385/" target="_blank" rel="noopener">FinMaster 论文</a>；<a href="https://github.com/JiangInsight/Finmaster" target="_blank" rel="noopener">公开任务生成脚本</a>。</li>
+<li><a href="https://www.patronus.ai/research/financebench" target="_blank" rel="noopener">FinanceBench 官方介绍</a>；<a href="https://github.com/patronus-ai/financebench" target="_blank" rel="noopener">150 道公开 QA 样题</a>。</li>
+<li><a href="https://arxiv.org/abs/2610.37161" target="_blank" rel="noopener">WorkFactory 论文</a>；<a href="https://github.com/IQuestLab/WorkFactory" target="_blank" rel="noopener">公开任务构造框架</a>。</li>
+</ul>
+<p class="muted">任务原件引用仅采用必要的短片段，其余均为任务结构和研究内容的概述。公开数据集可能包含明确的防训练污染要求；本篇用于研究比较，不代表授权将其用于训练或蒸馏。</p>
+<p><a href="19-cfs01-task-construction-evaluation.html">回到第 19 篇：CFS01 任务构造、验证与评分</a> · <a href="18-research-question-driven-benchmark-construction.html">第 18 篇：研究问题驱动的专业 Agent Benchmark 构造</a></p>
+</article>
+</main>
+</div>
+</body>
+</html>
