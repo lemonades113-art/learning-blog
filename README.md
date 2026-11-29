@@ -23,5 +23,6 @@
 17. [17 Simeco × CFO：从业务事件到可验证财务 Agent 任务合成](17-simeco-cfo-task-synthesis.html)
 18. [18 研究问题驱动的专业 Agent Benchmark 构造](18-research-question-driven-benchmark-construction.html)
 19. [19 CFS01：一项集团资金管理任务如何被构造、验证与评分](19-cfs01-task-construction-evaluation.html)
+20. [20 CFO-WorkBench：逐道原题对照已有 Benchmark，复杂度究竟差在哪里？](20-cfo-workbench-task-level-competition.html)
 
 线上站点由 Vercel 部署，GitHub `main` 更新后自动触发生产部署。
