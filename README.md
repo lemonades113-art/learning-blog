@@ -27,5 +27,6 @@
 21. [21 CFO-WorkBench：从分散财务知识到跨职能决策整合](21-cfo-cross-functional-financial-integration.html)
 22. [22 CFO-WorkBench Research Story V2：从 CFO 管理视角整合企业分散的财务知识](22-cfo-workbench-research-story-v2.html)
 23. [23 CFO-WorkBench: From General Work Execution to Domain-Grounded Financial Work](23-cfo-workbench-work-agent-research-story.html)
+24. [24 CFO-WorkBench Research Hypothesis V1：从专业执行到完整财务委托](24-cfo-financial-delegation-hypothesis-v1.html)
 
 线上站点由 Vercel 部署，GitHub `main` 更新后自动触发生产部署。
